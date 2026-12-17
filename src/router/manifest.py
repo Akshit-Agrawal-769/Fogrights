@@ -74,17 +74,13 @@ def verify_file_hash(file_sha256: str) -> dict:
     )
     matches = resp.get("Items", [])
     if not matches:
-        return {"valid_format": True, "matched": False, "file_sha256": target}
+        return {"valid_format": True, "matched": False}
 
     hit = matches[0]
     return {
         "valid_format": True,
         "matched": True,
-        "file_sha256": target,
-        "case_id": hit["case_id"],
         "seq": int(hit["seq"]),
-        "s3_key": hit["s3_key"],
-        "version_id": hit.get("version_id", ""),
         "entry_hash": hit["entry_hash"],
         "recorded_at": hit["recorded_at"],
     }

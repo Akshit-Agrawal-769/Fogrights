@@ -1,22 +1,46 @@
+import base64
+from decimal import Decimal
 import json
 
 from router import cases, manifest, uploads
+
+MAX_BODY_BYTES = 65536
+
+
+def _json_default(obj):
+    if isinstance(obj, Decimal):
+        return int(obj) if obj == obj.to_integral_value() else float(obj)
+    raise TypeError(f"Object of type {type(obj).__name__} is not JSON serializable")
 
 
 def _respond(status_code: int, payload: dict) -> dict:
     return {
         "statusCode": status_code,
         "headers": {"Content-Type": "application/json"},
-        "body": json.dumps(payload, default=str),
+        "body": json.dumps(payload, default=_json_default),
     }
 
 
-def _parse_body(event: dict) -> dict:
-    raw = event.get("body") or "{}"
+def _parse_body(event: dict) -> tuple[dict | None, str | None]:
+    raw = event.get("body")
+    if raw is None or raw == "":
+        return {}, None
+    if event.get("isBase64Encoded"):
+        try:
+            raw = base64.b64decode(raw).decode("utf-8")
+        except Exception:
+            return None, "invalid base64 body"
+    if not isinstance(raw, str):
+        return None, "invalid body type"
+    if len(raw.encode("utf-8")) > MAX_BODY_BYTES:
+        return None, "request body too large"
     try:
-        return json.loads(raw)
+        parsed = json.loads(raw, parse_float=Decimal)
     except json.JSONDecodeError:
-        return {}
+        return None, "invalid json body"
+    if not isinstance(parsed, dict):
+        return None, "json body must be an object"
+    return parsed, None
 
 
 def lambda_handler(event, context):
@@ -28,12 +52,16 @@ def lambda_handler(event, context):
         return _respond(200, {"message": "hello", "service": "fogrights"})
 
     if method == "POST" and path == "/cases":
-        body = _parse_body(event)
+        body, err = _parse_body(event)
+        if err:
+            return _respond(400, {"error": err})
         result = cases.create_case(body)
         return _respond(201, result)
 
     if method == "POST" and path == "/verify":
-        body = _parse_body(event)
+        body, err = _parse_body(event)
+        if err:
+            return _respond(400, {"error": err})
         result = manifest.verify_file_hash(body.get("file_sha256", ""))
         if not result.get("valid_format", True):
             return _respond(400, result)
@@ -67,7 +95,9 @@ def lambda_handler(event, context):
         if not cases.verify_token(event, item):
             return _respond(401, {"error": "invalid or missing token"})
 
-        body = _parse_body(event)
+        body, err = _parse_body(event)
+        if err:
+            return _respond(400, {"error": err})
         result = uploads.create_presigned_post(case_id, body)
         if not result:
             return _respond(400, {"error": "unsupported or missing content_type"})
