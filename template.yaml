@@ -1,0 +1,136 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: FogRights - tamper-evident flight disruption evidence vault and DGCA rules engine
+
+Globals:
+  Function:
+    Runtime: python3.14
+    Timeout: 15
+    MemorySize: 256
+    Architectures:
+      - x86_64
+
+Resources:
+  EvidenceBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub "fogrights-vault-${AWS::AccountId}-${AWS::Region}"
+      VersioningConfiguration:
+        Status: Enabled
+      ObjectLockEnabled: true
+      ObjectLockConfiguration:
+        ObjectLockEnabled: Enabled
+        Rule:
+          DefaultRetention:
+            Mode: GOVERNANCE
+            Days: 1
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      CorsConfiguration:
+        CorsRules:
+          - AllowedOrigins:
+              - "*"
+            AllowedMethods:
+              - GET
+              - POST
+              - HEAD
+            AllowedHeaders:
+              - "*"
+            MaxAge: 3600
+
+  EvidenceChainTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "fogrights-cases-${AWS::AccountId}"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: case_id
+          AttributeType: S
+        - AttributeName: seq
+          AttributeType: N
+      KeySchema:
+        - AttributeName: case_id
+          KeyType: HASH
+        - AttributeName: seq
+          KeyType: RANGE
+
+  RouterFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: router.app.lambda_handler
+      Environment:
+        Variables:
+          BUCKET_NAME: !Sub "fogrights-vault-${AWS::AccountId}-${AWS::Region}"
+          TABLE_NAME: !Ref EvidenceChainTable
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref EvidenceChainTable
+        - Statement:
+            - Effect: Allow
+              Action:
+                - s3:PutObject
+                - s3:GetObject
+                - s3:GetObjectVersion
+                - s3:HeadObject
+              Resource: !Sub "arn:aws:s3:::fogrights-vault-${AWS::AccountId}-${AWS::Region}/*"
+      FunctionUrlConfig:
+        AuthType: NONE
+        Cors:
+          AllowOrigins:
+            - "*"
+          AllowMethods:
+            - GET
+            - POST
+          AllowHeaders:
+            - Content-Type
+            - Authorization
+          MaxAge: 86400
+
+  OnUploadFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/on_upload/
+      Handler: app.lambda_handler
+      Environment:
+        Variables:
+          BUCKET_NAME: !Sub "fogrights-vault-${AWS::AccountId}-${AWS::Region}"
+          TABLE_NAME: !Ref EvidenceChainTable
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref EvidenceChainTable
+        - Statement:
+            - Effect: Allow
+              Action:
+                - s3:GetObject
+                - s3:GetObjectVersion
+                - s3:HeadObject
+              Resource: !Sub "arn:aws:s3:::fogrights-vault-${AWS::AccountId}-${AWS::Region}/evidence/*"
+      Events:
+        UploadEvent:
+          Type: S3
+          Properties:
+            Bucket: !Ref EvidenceBucket
+            Events: s3:ObjectCreated:*
+            Filter:
+              S3Key:
+                Rules:
+                  - Name: prefix
+                    Value: evidence/
+
+Outputs:
+  RouterUrl:
+    Description: Public HTTPS endpoint for RouterFunction
+    Value: !GetAtt RouterFunctionUrl.FunctionUrl
+  RouterFunctionName:
+    Description: Deployed name of RouterFunction
+    Value: !Ref RouterFunction
+  BucketName:
+    Description: Private Object-Locked S3 vault bucket
+    Value: !Ref EvidenceBucket
+  TableName:
+    Description: DynamoDB table for case metadata and evidence hash chain
+    Value: !Ref EvidenceChainTable
