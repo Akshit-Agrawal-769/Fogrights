@@ -1,6 +1,6 @@
 import json
 
-from router import cases, uploads
+from router import cases, manifest, uploads
 
 
 def _respond(status_code: int, payload: dict) -> dict:
@@ -31,6 +31,13 @@ def lambda_handler(event, context):
         body = _parse_body(event)
         result = cases.create_case(body)
         return _respond(201, result)
+
+    if method == "POST" and path == "/verify":
+        body = _parse_body(event)
+        result = manifest.verify_file_hash(body.get("file_sha256", ""))
+        if not result.get("valid_format", True):
+            return _respond(400, result)
+        return _respond(200, result)
 
     parts = path.strip("/").split("/")
 
@@ -65,5 +72,16 @@ def lambda_handler(event, context):
         if not result:
             return _respond(400, {"error": "unsupported or missing content_type"})
         return _respond(200, result)
+
+    # GET /cases/{case_id}/manifest
+    if method == "GET" and len(parts) == 3 and parts[0] == "cases" and parts[2] == "manifest":
+        case_id = parts[1]
+        item = cases.get_case(case_id)
+        if not item:
+            return _respond(404, {"error": "case not found"})
+        if not cases.verify_token(event, item):
+            return _respond(401, {"error": "invalid or missing token"})
+
+        return _respond(200, manifest.build_manifest(case_id))
 
     return _respond(404, {"error": f"No route for {method} {path}"})
