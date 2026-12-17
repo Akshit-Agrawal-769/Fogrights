@@ -1,6 +1,6 @@
 import json
 
-from router import cases
+from router import cases, uploads
 
 
 def _respond(status_code: int, payload: dict) -> dict:
@@ -32,8 +32,9 @@ def lambda_handler(event, context):
         result = cases.create_case(body)
         return _respond(201, result)
 
-    # GET /cases/{case_id}
     parts = path.strip("/").split("/")
+
+    # GET /cases/{case_id}
     if method == "GET" and len(parts) == 2 and parts[0] == "cases":
         case_id = parts[1]
         item = cases.get_case(case_id)
@@ -49,5 +50,20 @@ def lambda_handler(event, context):
                 "flight": item.get("flight", {}),
             },
         )
+
+    # POST /cases/{case_id}/presign
+    if method == "POST" and len(parts) == 3 and parts[0] == "cases" and parts[2] == "presign":
+        case_id = parts[1]
+        item = cases.get_case(case_id)
+        if not item:
+            return _respond(404, {"error": "case not found"})
+        if not cases.verify_token(event, item):
+            return _respond(401, {"error": "invalid or missing token"})
+
+        body = _parse_body(event)
+        result = uploads.create_presigned_post(case_id, body)
+        if not result:
+            return _respond(400, {"error": "unsupported or missing content_type"})
+        return _respond(200, result)
 
     return _respond(404, {"error": f"No route for {method} {path}"})
