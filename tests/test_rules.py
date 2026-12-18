@@ -71,3 +71,43 @@ def test_not_checked_in_gets_warning_not_meals():
 def test_decimal_inputs_work():
     from decimal import Decimal
     assert _delay(Decimal("120"), Decimal("120"))["entitlements"][0]["type"] == "meals"
+
+def test_delay_over_6h_domestic_offers_refund():
+    r = _delay(361, 120, is_domestic=True)
+    assert "refund" in [e["type"] for e in r["entitlements"]]
+
+
+def test_delay_exactly_6h_no_refund():
+    r = _delay(360, 120, is_domestic=True)
+    assert "refund" not in [e["type"] for e in r["entitlements"]]
+
+
+def test_fog_delay_still_offers_refund_with_warning():
+    r = _delay(400, 120, cause="weather", is_domestic=True, scheduled_departure="2026-12-17T10:00:00+05:30")
+    types = [e["type"] for e in r["entitlements"]]
+    assert "refund" in types
+    assert "meals" not in types
+    assert len(r["warnings"]) == 1
+
+
+def test_hotel_after_24h():
+    r = _delay(1441, 120, scheduled_departure="2026-12-17T10:00:00+05:30")
+    assert "hotel" in [e["type"] for e in r["entitlements"]]
+    r = _delay(1440, 120, scheduled_departure="2026-12-17T10:00:00+05:30")
+    assert "hotel" not in [e["type"] for e in r["entitlements"]]
+
+
+def test_hotel_night_flight_after_6h():
+    r = _delay(361, 120, scheduled_departure="2026-12-17T22:00:00+05:30")
+    assert "hotel" in [e["type"] for e in r["entitlements"]]
+
+
+def test_hotel_day_flight_not_due_at_7h():
+    r = _delay(420, 120, scheduled_departure="2026-12-17T10:00:00+05:30")
+    assert "hotel" not in [e["type"] for e in r["entitlements"]]
+
+
+def test_fog_hotel_is_exempted():
+    r = _delay(1500, 120, cause="weather", scheduled_departure="2026-12-17T10:00:00+05:30")
+    assert "hotel" not in [e["type"] for e in r["entitlements"]]
+    assert any("3.4.3" in x["explanation"] for x in r["exemptions_applied"])

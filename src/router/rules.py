@@ -4,6 +4,7 @@ Based on DGCA CAR Section 3, Series M, Part IV, Rev. 4 (25.01.2023).
 Pure Python: no AWS, no file access, no network.
 Do not import anything from the rest of `router` (cases.py needs boto3).
 """
+from datetime import datetime
 
 DISRUPTION_TYPES = {"delay", "cancellation", "denied_boarding", "downgrade"}
 CAUSES = {
@@ -58,6 +59,7 @@ def _evaluate_delay(facts, entitlements, exemptions_applied, warnings):
         raise ValueError("delay needs block_time_minutes and delay_minutes")
     if block <= 0 or delay < 0:
         raise ValueError("block_time_minutes must be > 0 and delay_minutes >= 0")
+    _evaluate_delay_options(facts, delay, entitlements, exemptions_applied, warnings)
 
     threshold = _meals_threshold_minutes(block)
     if delay < threshold:
@@ -93,4 +95,73 @@ def _evaluate_delay(facts, entitlements, exemptions_applied, warnings):
             ),
         }
     )
+
+def _in_night_window(scheduled_departure):
+    """CAR 3.4.3: flights scheduled to depart between 2000 and 0300 hrs."""
+    if not scheduled_departure:
+        return None  # unknown
+    try:
+        hour = datetime.fromisoformat(scheduled_departure).hour
+    except (TypeError, ValueError):
+        raise ValueError("scheduled_departure must be an ISO date-time string")
+    return hour >= 20 or hour < 3
+
+
+def _evaluate_delay_options(facts, delay, entitlements, exemptions_applied, warnings):
+    """Refund/alternate (3.4.2) and hotel (3.4.3). Called from _evaluate_delay."""
+    extraordinary = facts["cause"] in EXTRAORDINARY_CAUSES
+
+    # D4: domestic, delay more than 6 hours. NOT waived by 3.4.4 (it only names para 3.8).
+    if facts.get("is_domestic", False) and delay > 360:
+        entitlements.append(
+            {
+                "type": "refund",
+                "amount_inr": None,
+                "clause_ref": "CAR 3.4.2",
+                "explanation": (
+                    "Delay of " + str(delay) + " minutes is more than 6 hours. "
+                    "The passenger may choose an alternate flight within 6 hours "
+                    "or a full refund."
+                ),
+            }
+        )
+        if extraordinary:
+            warnings.append(
+                "Para 3.4.4 exempts only para 3.8 facilities (meals, hotel). "
+                "It does not mention the 3.4.2 refund/alternate option, so it is "
+                "still shown. Confirm with the airline or DGCA."
+            )
+
+    # D5: hotel if delay > 24h, or > 6h for flights scheduled 2000-0300.
+    night = _in_night_window(facts.get("scheduled_departure"))
+    if night is None and delay > 360:
+        warnings.append(
+            "scheduled_departure missing: cannot check the 2000-0300 hotel rule (3.4.3)."
+        )
+    hotel_due = delay > 1440 or (night is True and delay > 360)
+    if hotel_due:
+        if extraordinary:
+            exemptions_applied.append(
+                {
+                    "reason": "extraordinary_circumstances",
+                    "clause_ref": "CAR 3.4.4, 1.4, 1.5",
+                    "explanation": (
+                        "Hotel accommodation (3.4.3) would apply, but the delay was "
+                        "caused by '" + facts["cause"] + "', so the airline need not "
+                        "provide para 3.8 facilities."
+                    ),
+                }
+            )
+        else:
+            entitlements.append(
+                {
+                    "type": "hotel",
+                    "amount_inr": None,
+                    "clause_ref": "CAR 3.4.3, 3.8.1(b)",
+                    "explanation": (
+                        "Delay of " + str(delay) + " minutes qualifies for hotel "
+                        "accommodation including transfers."
+                    ),
+                }
+            )
 
