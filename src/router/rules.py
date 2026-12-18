@@ -35,6 +35,8 @@ def evaluate(facts: dict) -> dict:
 
     if facts["disruption_type"] == "delay":
         _evaluate_delay(facts, entitlements, exemptions_applied, warnings)
+    if facts["disruption_type"] == "cancellation":
+        _evaluate_cancellation(facts, entitlements, exemptions_applied, warnings)
 
     return {
         "eligible": bool(entitlements),
@@ -165,3 +167,122 @@ def _evaluate_delay_options(facts, delay, entitlements, exemptions_applied, warn
                 }
             )
 
+def _require_int(facts, name):
+    value = facts.get(name)
+    if value is None:
+        raise ValueError(name + " is required for a cancellation")
+    if value < 0:
+        raise ValueError(name + " must be >= 0")
+    return value
+
+
+def _compensation_cap_inr(block_time_minutes):
+    """CAR 3.3.2: cap by block time."""
+    if block_time_minutes <= 60:
+        return 5000, "3.3.2(a)"
+    if block_time_minutes <= 120:
+        return 7500, "3.3.2(b)"
+    return 10000, "3.3.2(c)"
+
+
+def _evaluate_cancellation(facts, entitlements, exemptions_applied, warnings):
+    block = facts.get("block_time_minutes")
+    if block is None or block <= 0:
+        raise ValueError("cancellation needs block_time_minutes > 0")
+
+    notice = facts.get("notice_hours_before")  # None = never informed
+
+    # C6: extraordinary circumstances, no compensation (3.3.4)
+    if facts["cause"] in EXTRAORDINARY_CAUSES:
+        exemptions_applied.append(
+            {
+                "reason": "extraordinary_circumstances",
+                "clause_ref": "CAR 3.3.4, 1.4, 1.5",
+                "explanation": (
+                    "Cancellation caused by '" + facts["cause"] + "'. No "
+                    "compensation is payable."
+                ),
+            }
+        )
+        entitlements.append(
+            {
+                "type": "refund",
+                "amount_inr": None,
+                "clause_ref": "CAR 3.3.1",
+                "explanation": "Passenger may choose an alternate flight or a refund.",
+            }
+        )
+        return
+
+    # Informed 2+ weeks ahead (C1): alternate or refund only
+    if notice is not None and notice >= 336:
+        entitlements.append(
+            {
+                "type": "refund",
+                "amount_inr": None,
+                "clause_ref": "CAR 3.3.1",
+                "explanation": "Informed at least two weeks ahead: alternate flight or refund.",
+            }
+        )
+        return
+
+    # Informed between 24h and 2 weeks (C2): ambiguous in the CAR
+    if notice is not None and notice >= 24:
+        entitlements.append(
+            {
+                "type": "refund",
+                "amount_inr": None,
+                "clause_ref": "CAR 3.3.1",
+                "explanation": "Informed 24 hours to 2 weeks ahead: alternate flight or refund.",
+            }
+        )
+        warnings.append(
+            "CAR 3.3.1 and 3.3.2 are unclear for notice between 24 hours and 2 "
+            "weeks. This result assumes no compensation is due."
+        )
+        return
+
+    # C3: not informed, or informed under 24h
+    entitlements.append(
+        {
+            "type": "refund",
+            "amount_inr": None,
+            "clause_ref": "CAR 3.3.2",
+            "explanation": "Alternate flight, or full refund plus compensation.",
+        }
+    )
+
+    if not facts.get("contact_info_provided", False):
+        exemptions_applied.append(
+            {
+                "reason": "no_contact_info",
+                "clause_ref": "CAR 3.3.3",
+                "explanation": "No contact information was given at booking, so no financial compensation is payable.",
+            }
+        )
+    else:
+        basic = _require_int(facts, "basic_fare_inr")
+        fuel = _require_int(facts, "fuel_charge_inr")
+        cap, sub = _compensation_cap_inr(block)
+        amount = min(cap, basic + fuel)
+        entitlements.append(
+            {
+                "type": "compensation",
+                "amount_inr": int(amount),
+                "clause_ref": "CAR " + sub,
+                "explanation": (
+                    "Lesser of INR " + str(cap) + " and basic fare plus fuel charge "
+                    "(INR " + str(basic + fuel) + ")."
+                ),
+            }
+        )
+
+    if facts.get("missed_connection", False) is False and facts.get("checked_in_on_time", False):
+        entitlements.append(
+            {
+                "type": "meals",
+                "amount_inr": None,
+                "clause_ref": "CAR 3.3.2, 3.8.1(a)",
+                "explanation": "Meals and refreshments while waiting for the alternate flight.",
+            }
+        )

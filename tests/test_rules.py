@@ -111,3 +111,66 @@ def test_fog_hotel_is_exempted():
     r = _delay(1500, 120, cause="weather", scheduled_departure="2026-12-17T10:00:00+05:30")
     assert "hotel" not in [e["type"] for e in r["entitlements"]]
     assert any("3.4.3" in x["explanation"] for x in r["exemptions_applied"])
+
+def _cancel(cause="airline_control", **extra):
+    facts = {
+        "disruption_type": "cancellation",
+        "cause": cause,
+        "block_time_minutes": 90,
+        "notice_hours_before": 2,
+        "contact_info_provided": True,
+        "basic_fare_inr": 4000,
+        "fuel_charge_inr": 500,
+        "checked_in_on_time": True,
+    }
+    facts.update(extra)
+    return evaluate(facts)
+
+
+def _comp(r):
+    for e in r["entitlements"]:
+        if e["type"] == "compensation":
+            return e["amount_inr"]
+    return None
+
+
+def test_cancel_short_notice_pays_capped_by_block_time():
+    assert _comp(_cancel(block_time_minutes=90, basic_fare_inr=9000)) == 7500
+    assert _comp(_cancel(block_time_minutes=60, basic_fare_inr=9000)) == 5000
+    assert _comp(_cancel(block_time_minutes=121, basic_fare_inr=12000)) == 10000
+
+
+def test_cancel_pays_fare_when_lower_than_cap():
+    assert _comp(_cancel(basic_fare_inr=3000, fuel_charge_inr=500)) == 3500
+
+
+def test_cancel_fog_no_compensation():
+    r = _cancel(cause="weather")
+    assert _comp(r) is None
+    assert r["exemptions_applied"][0]["clause_ref"].startswith("CAR 3.3.4")
+
+
+def test_cancel_two_weeks_notice_no_compensation():
+    assert _comp(_cancel(notice_hours_before=336)) is None
+
+
+def test_cancel_between_24h_and_2w_warns():
+    r = _cancel(notice_hours_before=48)
+    assert _comp(r) is None
+    assert len(r["warnings"]) == 1
+
+
+def test_cancel_exactly_24h_is_ambiguous_band():
+    assert _comp(_cancel(notice_hours_before=24)) is None
+    assert _comp(_cancel(notice_hours_before=23)) is not None
+
+
+def test_cancel_no_contact_info_no_compensation():
+    r = _cancel(contact_info_provided=False)
+    assert _comp(r) is None
+    assert r["exemptions_applied"][0]["clause_ref"] == "CAR 3.3.3"
+
+
+def test_cancel_decimal_inputs():
+    from decimal import Decimal
+    assert _comp(_cancel(basic_fare_inr=Decimal("4000"), fuel_charge_inr=Decimal("500"))) == 4500
