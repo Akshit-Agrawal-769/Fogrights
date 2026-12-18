@@ -13,8 +13,61 @@ def test_rejects_unknown_cause():
 
 
 def test_valid_input_returns_expected_shape():
-    result = evaluate({"disruption_type": "delay", "cause": "weather"})
+    result = evaluate({"disruption_type": "delay", "cause": "weather", "delay_minutes": 0, "block_time_minutes": 120})
     assert result["eligible"] is False
     assert result["entitlements"] == []
     assert result["exemptions_applied"] == []
     assert result["warnings"] == []
+
+def _delay(delay_minutes, block_time_minutes, cause="airline_control", **extra):
+    facts = {
+        "disruption_type": "delay",
+        "cause": cause,
+        "delay_minutes": delay_minutes,
+        "block_time_minutes": block_time_minutes,
+        "checked_in_on_time": True,
+    }
+    facts.update(extra)
+    return evaluate(facts)
+
+
+def test_short_flight_meals_at_exactly_2h():
+    assert _delay(120, 120)["entitlements"][0]["type"] == "meals"
+
+
+def test_short_flight_no_meals_at_119_min():
+    assert _delay(119, 120)["entitlements"] == []
+
+
+def test_medium_flight_needs_3h():
+    assert _delay(179, 200)["entitlements"] == []
+    assert _delay(180, 200)["entitlements"][0]["type"] == "meals"
+
+
+def test_long_flight_needs_4h():
+    assert _delay(239, 400)["entitlements"] == []
+    assert _delay(240, 400)["entitlements"][0]["type"] == "meals"
+
+
+def test_block_time_boundaries():
+    assert _delay(120, 150)["entitlements"][0]["type"] == "meals"   # 2.5h is "up to"
+    assert _delay(120, 151)["entitlements"] == []                   # now needs 3h
+    assert _delay(180, 300)["entitlements"][0]["type"] == "meals"   # 5h is "up to"
+    assert _delay(180, 301)["entitlements"] == []                   # now needs 4h
+
+
+def test_fog_delay_exempts_meals():
+    result = _delay(300, 120, cause="weather")
+    assert result["entitlements"] == []
+    assert result["exemptions_applied"][0]["clause_ref"].startswith("CAR 3.4.4")
+
+
+def test_not_checked_in_gets_warning_not_meals():
+    result = _delay(300, 120, checked_in_on_time=False)
+    assert result["entitlements"] == []
+    assert len(result["warnings"]) == 1
+
+
+def test_decimal_inputs_work():
+    from decimal import Decimal
+    assert _delay(Decimal("120"), Decimal("120"))["entitlements"][0]["type"] == "meals"

@@ -32,7 +32,8 @@ def evaluate(facts: dict) -> dict:
     exemptions_applied = []
     warnings = []
 
-    # TODO: delay rules (para 3.4), then cancellations, denied boarding, downgrading.
+    if facts["disruption_type"] == "delay":
+        _evaluate_delay(facts, entitlements, exemptions_applied, warnings)
 
     return {
         "eligible": bool(entitlements),
@@ -40,3 +41,56 @@ def evaluate(facts: dict) -> dict:
         "exemptions_applied": exemptions_applied,
         "warnings": warnings,
     }
+
+def _meals_threshold_minutes(block_time_minutes):
+    """CAR 3.4.1: delay needed before meals are owed, by block time."""
+    if block_time_minutes <= 150:      # up to 2.5 hours
+        return 120                     # 2 hours, para 3.4.1(a)
+    if block_time_minutes <= 300:      # more than 2.5h, up to 5h
+        return 180                     # 3 hours, para 3.4.1(b)
+    return 240                         # 4 hours, para 3.4.1(c)
+
+
+def _evaluate_delay(facts, entitlements, exemptions_applied, warnings):
+    block = facts.get("block_time_minutes")
+    delay = facts.get("delay_minutes")
+    if block is None or delay is None:
+        raise ValueError("delay needs block_time_minutes and delay_minutes")
+    if block <= 0 or delay < 0:
+        raise ValueError("block_time_minutes must be > 0 and delay_minutes >= 0")
+
+    threshold = _meals_threshold_minutes(block)
+    if delay < threshold:
+        return
+
+    if not facts.get("checked_in_on_time", False):
+        warnings.append(
+            "Meals under para 3.4.1 need the passenger to have checked in on time."
+        )
+        return
+
+    if facts["cause"] in EXTRAORDINARY_CAUSES:
+        exemptions_applied.append(
+            {
+                "reason": "extraordinary_circumstances",
+                "clause_ref": "CAR 3.4.4, 1.4, 1.5",
+                "explanation": (
+                    "Delay caused by '" + facts["cause"] + "'. The airline need not "
+                    "provide the para 3.8 facilities (meals, hotel)."
+                ),
+            }
+        )
+        return
+
+    entitlements.append(
+        {
+            "type": "meals",
+            "amount_inr": None,
+            "clause_ref": "CAR 3.4.1, 3.8.1(a)",
+            "explanation": (
+                "Delay of " + str(delay) + " minutes meets the "
+                + str(threshold) + "-minute threshold for this block time."
+            ),
+        }
+    )
+
