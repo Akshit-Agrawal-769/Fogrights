@@ -39,6 +39,8 @@ def evaluate(facts: dict) -> dict:
         _evaluate_cancellation(facts, entitlements, exemptions_applied, warnings)
     if facts["disruption_type"] == "denied_boarding":
         _evaluate_denied_boarding(facts, entitlements, exemptions_applied, warnings)
+    if facts["disruption_type"] == "downgrade":
+        _evaluate_downgrade(facts, entitlements, exemptions_applied, warnings)
 
     return {
         "eligible": bool(entitlements),
@@ -375,3 +377,43 @@ def _require_int_for(facts, name, context):
     if value < 0:
         raise ValueError(name + " must be >= 0")
     return value
+
+def _evaluate_downgrade(facts, entitlements, exemptions_applied, warnings):
+    # CAR 3.5.1: only involuntary downgrades are covered.
+    if not facts.get("involuntary_downgrade", False):
+        exemptions_applied.append(
+            {
+                "reason": "voluntary_downgrade",
+                "clause_ref": "CAR 3.5.1",
+                "explanation": "The CAR covers only involuntary downgrades.",
+            }
+        )
+        return
+
+    price = _require_int_for(facts, "ticket_price_inr", "downgrading")
+
+    if facts.get("is_domestic", False):
+        pct, sub = 75, "3.5.1(a)"
+    else:
+        km = facts.get("distance_km")
+        if km is None or km <= 0:
+            raise ValueError("distance_km (> 0) is required for an international downgrade")
+        if km <= 1500:
+            pct = 30
+        elif km <= 3500:
+            pct = 50
+        else:
+            pct = 75
+        sub = "3.5.1(b)"
+
+    amount = price * pct // 100
+    entitlements.append(
+        {
+            "type": "refund",
+            "amount_inr": int(amount),
+            "clause_ref": "CAR " + sub,
+            "explanation": (
+                str(pct) + "% of the ticket cost including taxes (INR " + str(price) + ")."
+            ),
+        }
+    )

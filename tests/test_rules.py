@@ -232,3 +232,48 @@ def test_denied_volunteer_no_fixed_amount():
 def test_denied_missing_fare_raises():
     with pytest.raises(ValueError):
         evaluate({"disruption_type": "denied_boarding", "cause": "airline_control"})
+
+def _down(**extra):
+    facts = {
+        "disruption_type": "downgrade",
+        "cause": "airline_control",
+        "involuntary_downgrade": True,
+        "ticket_price_inr": 10000,
+        "is_domestic": True,
+    }
+    facts.update(extra)
+    return evaluate(facts)
+
+
+def _refund_amount(r):
+    for e in r["entitlements"]:
+        if e["type"] == "refund":
+            return e["amount_inr"]
+    return None
+
+
+def test_downgrade_domestic_75_percent():
+    assert _refund_amount(_down()) == 7500
+
+
+def test_downgrade_international_boundaries():
+    intl = {"is_domestic": False}
+    assert _refund_amount(_down(distance_km=1500, **intl)) == 3000
+    assert _refund_amount(_down(distance_km=1501, **intl)) == 5000
+    assert _refund_amount(_down(distance_km=3500, **intl)) == 5000
+    assert _refund_amount(_down(distance_km=3501, **intl)) == 7500
+
+
+def test_downgrade_voluntary_not_covered():
+    r = _down(involuntary_downgrade=False)
+    assert r["entitlements"] == []
+    assert r["exemptions_applied"][0]["reason"] == "voluntary_downgrade"
+
+
+def test_downgrade_international_needs_distance():
+    with pytest.raises(ValueError):
+        _down(is_domestic=False)
+
+
+def test_downgrade_weather_does_not_exempt():
+    assert _refund_amount(_down(cause="weather")) == 7500
