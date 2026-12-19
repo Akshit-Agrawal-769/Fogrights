@@ -3,318 +3,1860 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FogRights — Tamper-Evident Disruption Vault &amp; DGCA Rights Engine</title>
-  <link rel="stylesheet" href="styles.css" />
+  <title>FogRights — India Flight Rights</title>
+  <!-- Fonts: Plus Jakarta Sans (Display) + Inter (Body/UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            aviation: {
+              DEFAULT: '#0B66C3',
+              hover: '#09529E',
+              light: '#E6F0FA',
+            },
+            navy: {
+              DEFAULT: '#0F172A',
+              deep: '#132238',
+            },
+          },
+          boxShadow: {
+            card: '0 8px 30px rgba(15, 23, 42, 0.05)',
+            ticket: '0 20px 50px rgba(15, 23, 42, 0.09)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --bg-sky: #F5F8FC;
+      --ink: #0F172A;
+      --aviation: #0B66C3;
+      --aviation-hover: #09529E;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-sky);
+      color: var(--ink);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Subtle mono strictly for verification proof code inside modal / technical id */
+    .proof-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Atmospheric Hero Background */
+    .hero-sky {
+      background: linear-gradient(180deg, #F5F8FC 0%, #E6F0FA 55%, #FFFFFF 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Animated Fog Bands */
+    .fog-band {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(48px);
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    .fog-1 {
+      width: 140%;
+      height: 180px;
+      left: -20%;
+      top: 12%;
+      background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.85) 0%, rgba(219, 234, 254, 0.35) 55%, transparent 100%);
+      animation: fogDriftRight 22s ease-in-out infinite alternate;
+    }
+
+    .fog-2 {
+      width: 150%;
+      height: 220px;
+      left: -25%;
+      top: 42%;
+      background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.92) 0%, rgba(191, 219, 254, 0.30) 60%, transparent 100%);
+      animation: fogDriftLeft 26s ease-in-out infinite alternate;
+    }
+
+    .fog-3 {
+      width: 130%;
+      height: 160px;
+      left: -15%;
+      bottom: 6%;
+      background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.9) 0%, rgba(226, 232, 240, 0.4) 55%, transparent 100%);
+      animation: fogDriftRight 18s ease-in-out infinite alternate-reverse;
+    }
+
+    @keyframes fogDriftRight {
+      0% { transform: translateX(-4%) translateY(0px); }
+      100% { transform: translateX(5%) translateY(-10px); }
+    }
+
+    @keyframes fogDriftLeft {
+      0% { transform: translateX(4%) translateY(4px); }
+      100% { transform: translateX(-5%) translateY(-8px); }
+    }
+
+    /* Boarding Pass Card Notches & Sheen */
+    .ticket-card {
+      position: relative;
+      overflow: hidden;
+      animation: ticketEnter 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .ticket-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        115deg,
+        transparent 30%,
+        rgba(255, 255, 255, 0.55) 48%,
+        transparent 66%
+      );
+      transform: translateX(-120%);
+      animation: ticketSheen 6.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes ticketEnter {
+      0% { opacity: 0; transform: translateY(22px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes ticketSheen {
+      0%, 62% { transform: translateX(-120%); }
+      85%, 100% { transform: translateX(130%); }
+    }
+
+    .ticket-notch-left,
+    .ticket-notch-right {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background-color: #EDF3FA;
+      border: 1px solid #E2E8F0;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 2;
+    }
+
+    .ticket-notch-left { left: -11px; }
+    .ticket-notch-right { right: -11px; }
+
+    /* Destination Beacon Pulse */
+    .beacon-pulse {
+      transform-origin: center;
+      animation: pulseRing 2.6s ease-out infinite;
+    }
+
+    @keyframes pulseRing {
+      0% { r: 5; opacity: 0.9; }
+      70% { r: 15; opacity: 0; }
+      100% { r: 15; opacity: 0; }
+    }
+
+    /* View Transitions */
+    .view-panel {
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+    .view-hidden {
+      display: none;
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    /* Subtle Toast */
+    .toast-enter {
+      animation: toastSlide 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes toastSlide {
+      0% { opacity: 0; transform: translateY(14px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Respect Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      .fog-band, .ticket-card, .ticket-card::after, .beacon-pulse {
+        animation: none !important;
+      }
+      .ticket-card::after { display: none; }
+    }
+
+    /* Barcode lines */
+    .barcode-strip {
+      background: repeating-linear-gradient(
+        90deg,
+        #0F172A 0px, #0F172A 2px,
+        transparent 2px, transparent 4px,
+        #0F172A 4px, #0F172A 5px,
+        transparent 5px, transparent 8px,
+        #0F172A 8px, #0F172A 11px,
+        transparent 11px, transparent 13px,
+        #0F172A 13px, #0F172A 14px,
+        transparent 14px, transparent 17px
+      );
+      opacity: 0.8;
+    }
+
+    /* Smooth accordion */
+    details > summary {
+      list-style: none;
+      cursor: pointer;
+    }
+    details > summary::-webkit-details-marker {
+      display: none;
+    }
+    details[open] summary .chev {
+      transform: rotate(180deg);
+    }
+  </style>
 </head>
-<body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <div class="brand">
-        <div class="brand-mark" aria-hidden="true">FR</div>
-        <div>
-          <h1>FogRights</h1>
-        </div>
-      </div>
-      <div class="header-right">
-        <span class="status-pill" id="caseBadge" role="status">
-          <span class="dot-live" aria-hidden="true"></span>
-          <span>AWS Vault · Local Draft</span>
-        </span>
-        <a class="btn" href="verify.html">Public Hash Verify</a>
-      </div>
-    </div>
-  </header>
+<body class="bg-[#F5F8FC] text-[#0F172A] min-h-screen flex flex-col">
 
-  <main class="container">
-    <!-- SKY HERO -->
-    <section class="sky-hero" aria-label="Introduction">
-      <div>
-        <h2>Flight Disruption Vault &amp; DGCA Rights Check</h2>
+  <!-- Reusable SVG Logo Symbol Definitions -->
+  <svg class="hidden" aria-hidden="true">
+    <symbol id="fogrights-mark" viewBox="0 0 44 44">
+      <rect x="0" y="0" width="44" height="44" rx="11" fill="#132238" />
+      <!-- Subtle sky sheen -->
+      <path d="M0 11C0 4.925 4.925 0 11 0H33C39.075 0 44 4.925 44 11V18L0 32V11Z" fill="#1E3A5F" opacity="0.45" />
+      <!-- 3 horizontal fog/mist bars -->
+      <rect x="8" y="29" width="22" height="3.2" rx="1.6" fill="#CBD5E1" opacity="0.5" />
+      <rect x="6" y="22.5" width="27" height="3.2" rx="1.6" fill="#E2E8F0" opacity="0.72" />
+      <rect x="9" y="16" width="18" height="3.2" rx="1.6" fill="#F8FAFC" opacity="0.88" />
+      <!-- Sharp diagonal jet / wing silhouette rising into clear air -->
+      <path d="M13 31.5L32.8 11.2C33.6 10.4 34.9 10.8 34.9 11.9C34.9 12.2 34.8 12.5 34.6 12.8L27.2 23.2L22.8 19.6L13 31.5Z" fill="#38BDF8" />
+      <path d="M22.8 19.6L34.4 11.4L27.2 23.2L22.8 19.6Z" fill="#FFFFFF" />
+    </symbol>
+  </svg>
+
+  <!-- =========================================================
+       VIEW 1: ANIMATED BOARDING / ONBOARDING LANDING PAGE
+       ========================================================= -->
+  <div id="landingView" class="view-panel flex flex-col min-h-screen">
+    <!-- Minimal Landing Header -->
+    <header class="sticky top-0 z-30 bg-[#F5F8FC]/85 backdrop-blur-md border-b border-slate-200/70">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <a href="#top" class="flex items-center gap-2.5 group focus:outline-none">
+          <svg class="w-8 h-8 shrink-0 transition-transform group-hover:scale-105" aria-hidden="true">
+            <use href="#fogrights-mark" />
+          </svg>
+          <div class="leading-tight">
+            <div class="font-display font-bold text-[17px] tracking-[-0.025em] text-[#0F172A]">FogRights</div>
+            <div class="text-[11px] font-medium text-slate-500">India Flight Rights</div>
+          </div>
+        </a>
+
+        <nav class="flex items-center gap-2 sm:gap-5">
+          <a href="#how-it-works" class="hidden sm:inline-block text-sm font-medium text-slate-600 hover:text-[#0F172A] transition-colors">
+            How it works
+          </a>
+          <button type="button" data-open-verify class="hidden sm:inline-block text-sm font-medium text-slate-600 hover:text-[#0F172A] transition-colors">
+            Verify a proof
+          </button>
+          <button type="button" data-enter-workspace class="px-4 py-2 rounded-full bg-[#0B66C3] hover:bg-[#09529E] text-white text-sm font-semibold shadow-sm transition-all active:scale-[0.98]">
+            Check my flight
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Full-Bleed Atmospheric Sky Hero -->
+    <main id="top" class="hero-sky flex-1 flex flex-col justify-center">
+      <!-- Drifting Fog Layers -->
+      <div class="fog-band fog-1" aria-hidden="true"></div>
+      <div class="fog-band fog-2" aria-hidden="true"></div>
+      <div class="fog-band fog-3" aria-hidden="true"></div>
+
+      <!-- Subtle Animated Flight Path Arc (DEL -> BOM) -->
+      <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-65" viewBox="0 0 1440 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="routeGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#94A3B8" stop-opacity="0.2" />
+            <stop offset="50%" stop-color="#0B66C3" stop-opacity="0.55" />
+            <stop offset="100%" stop-color="#0B66C3" stop-opacity="0.85" />
+          </linearGradient>
+        </defs>
+        <path id="heroFlightArc" d="M -40 500 Q 620 120 1320 175" fill="none" stroke="url(#routeGrad)" stroke-width="2" stroke-dasharray="7 8" />
+        <!-- Origin Marker -->
+        <circle cx="88" cy="436" r="4" fill="#64748B" opacity="0.5" />
+        <!-- Destination Pulsing Beacon -->
+        <circle cx="1320" cy="175" r="5" fill="#0B66C3" />
+        <circle class="beacon-pulse" cx="1320" cy="175" r="5" fill="none" stroke="#0B66C3" stroke-width="2" />
+        <!-- Animated Gliding Airplane -->
+        <g>
+          <path d="M-10,-2 L2,-2 L7,-9 L10,-9 L7,-2 L13,-2 L15,-5 L17,-5 L16,0 L17,5 L15,5 L13,2 L7,2 L10,9 L7,9 L2,2 L-10,2 L-12,0 Z" fill="#0B66C3" transform="scale(1.05)" />
+          <animateMotion dur="14s" repeatCount="indefinite" rotate="auto">
+            <mpath href="#heroFlightArc" />
+          </animateMotion>
+        </g>
+      </svg>
+
+      <!-- Hero Content -->
+      <section class="relative z-10 max-w-6xl w-full mx-auto px-4 sm:px-6 py-12 sm:py-20 lg:py-24">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <!-- Left Copy -->
+          <div class="lg:col-span-7 space-y-6">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/85 border border-slate-200 shadow-sm text-xs font-medium text-slate-700">
+              <span class="w-2 h-2 rounded-full bg-[#0B66C3]"></span>
+              For flights in India · DGCA passenger rules
+            </div>
+
+            <h1 class="font-display font-extrabold text-3xl sm:text-5xl lg:text-[52px] tracking-[-0.03em] leading-[1.09] text-[#0F172A]">
+              Flight delayed or cancelled? Know what you're owed.
+            </h1>
+
+            <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
+              Enter your flight details, save screenshots with a locked timestamp, and generate a ready-to-send complaint letter in minutes.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-3.5 pt-2">
+              <button type="button" data-enter-workspace class="px-6 py-3.5 rounded-xl bg-[#0B66C3] hover:bg-[#09529E] text-white font-semibold text-sm sm:text-base shadow-md shadow-blue-900/10 transition-all hover:-translate-y-0.5 active:translate-y-0">
+                Check My Flight →
+              </button>
+              <a href="#how-it-works" class="px-5 py-3.5 rounded-xl bg-white/85 hover:bg-white border border-slate-200 text-[#0F172A] font-medium text-sm sm:text-base transition-colors">
+                See how it works
+              </a>
+            </div>
+          </div>
+
+          <!-- Right Interactive Boarding Pass Preview -->
+          <div class="lg:col-span-5 flex justify-center lg:justify-end">
+            <div class="ticket-card w-full max-w-[390px] bg-white rounded-2xl border border-slate-200 shadow-ticket">
+              <!-- Ticket Header -->
+              <div class="px-6 py-4 bg-[#132238] text-white flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <svg class="w-5 h-5" aria-hidden="true"><use href="#fogrights-mark" /></svg>
+                  <span class="text-[11px] font-semibold tracking-[0.12em] uppercase text-slate-200">Boarding Pass · Example</span>
+                </div>
+                <span class="text-xs font-semibold tabular-nums text-sky-300">6E-2041</span>
+              </div>
+
+              <!-- Main Route Section -->
+              <div class="px-6 pt-6 pb-5 relative">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <div class="font-display font-extrabold text-3xl tracking-tight text-[#0F172A] tabular-nums">DEL</div>
+                    <div class="text-xs text-slate-500 mt-0.5">New Delhi</div>
+                  </div>
+
+                  <div class="flex-1 flex flex-col items-center px-2">
+                    <div class="w-full flex items-center gap-1.5">
+                      <span class="h-[1.5px] flex-1 bg-slate-200 border-t border-dashed border-slate-300"></span>
+                      <svg class="w-5 h-5 text-[#0B66C3] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" transform="rotate(90 12 12)" />
+                      </svg>
+                      <span class="h-[1.5px] flex-1 bg-slate-200 border-t border-dashed border-slate-300"></span>
+                    </div>
+                    <span class="text-[11px] font-medium text-slate-500 mt-1">IndiGo · Domestic</span>
+                  </div>
+
+                  <div class="text-right">
+                    <div class="font-display font-extrabold text-3xl tracking-tight text-[#0F172A] tabular-nums">BOM</div>
+                    <div class="text-xs text-slate-500 mt-0.5">Mumbai</div>
+                  </div>
+                </div>
+
+                <!-- Interactive Flip Status Badge -->
+                <div class="mt-5 flex items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    id="previewStatusBtn"
+                    class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer bg-[#FFFBEB] border-[#FDE68A] text-[#92400E]"
+                    title="Click to toggle preview status"
+                  >
+                    <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+                    <span id="previewStatusText">Delayed 7h 15m</span>
+                  </button>
+                  <span class="text-[11px] text-slate-400">Tap badge to preview</span>
+                </div>
+              </div>
+
+              <!-- Tear Line & Perforations -->
+              <div class="relative h-6 flex items-center">
+                <div class="ticket-notch-left" aria-hidden="true"></div>
+                <div class="w-full border-t border-dashed border-slate-200 mx-4"></div>
+                <div class="ticket-notch-right" aria-hidden="true"></div>
+              </div>
+
+              <!-- Ticket Lower Stub -->
+              <div class="px-6 pt-2 pb-6 space-y-4">
+                <div class="grid grid-cols-3 gap-3 text-left">
+                  <div>
+                    <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Scheduled</div>
+                    <div class="text-sm font-semibold text-[#0F172A] tabular-nums mt-0.5">07:00 IST</div>
+                  </div>
+                  <div>
+                    <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Revised</div>
+                    <div class="text-sm font-semibold text-[#92400E] tabular-nums mt-0.5">14:15 IST</div>
+                  </div>
+                  <div>
+                    <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Date</div>
+                    <div class="text-sm font-semibold text-[#0F172A] tabular-nums mt-0.5">18 Dec</div>
+                  </div>
+                </div>
+
+                <div class="pt-1 flex items-center justify-between gap-4">
+                  <div class="barcode-strip h-8 flex-1 rounded-sm" aria-hidden="true"></div>
+                  <button type="button" data-enter-workspace class="text-xs font-semibold text-[#0B66C3] hover:text-[#09529E] whitespace-nowrap">
+                    Check rights →
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 3-Step Horizontal Explainer Band -->
+    <section id="how-it-works" class="bg-white border-t border-slate-200/80 py-16 sm:py-20">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="max-w-xl mb-10">
+          <h2 class="font-display font-bold text-2xl sm:text-3xl tracking-[-0.025em] text-[#0F172A]">
+            Three simple steps from runway delay to formal claim.
+          </h2>
+          <p class="text-slate-600 mt-2 text-sm sm:text-base">
+            No legal background needed. We translate Indian aviation passenger rules into plain next steps.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="p-6 rounded-2xl bg-[#F5F8FC] border border-slate-200/80">
+            <div class="flex items-center justify-between mb-4">
+              <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-[#0B66C3] shadow-sm">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
+                </svg>
+              </div>
+              <span class="font-display font-bold text-xs tracking-wider text-slate-400 tabular-nums">01</span>
+            </div>
+            <h3 class="font-display font-bold text-lg text-[#0F172A]">Enter your flight</h3>
+            <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+              Add your airline, scheduled time, and what happened. See right away whether refund, rebooking, or cash compensation rules apply.
+            </p>
+          </div>
+
+          <div class="p-6 rounded-2xl bg-[#F5F8FC] border border-slate-200/80">
+            <div class="flex items-center justify-between mb-4">
+              <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-[#0B66C3] shadow-sm">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                </svg>
+              </div>
+              <span class="font-display font-bold text-xs tracking-wider text-slate-400 tabular-nums">02</span>
+            </div>
+            <h3 class="font-display font-bold text-lg text-[#0F172A]">Save your proof</h3>
+            <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+              Upload your boarding pass, delay SMS, or meal receipt. Each file receives a locked timestamp so records stay organized and verifiable.
+            </p>
+          </div>
+
+          <div class="p-6 rounded-2xl bg-[#F5F8FC] border border-slate-200/80">
+            <div class="flex items-center justify-between mb-4">
+              <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-[#0B66C3] shadow-sm">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <span class="font-display font-bold text-xs tracking-wider text-slate-400 tabular-nums">03</span>
+            </div>
+            <h3 class="font-display font-bold text-lg text-[#0F172A]">Send your complaint</h3>
+            <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+              Get a polite, firm complaint letter ready for your airline's Nodal Officer, with a clear copy/download button and AirSewa follow-up guidance.
+            </p>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- KPI BENTO STRIP -->
-    <section class="kpi-grid" aria-label="Case Summary">
-      <div class="kpi-card">
-        <div class="kpi-label">Flight</div>
-        <div class="kpi-value" id="kpiRoute">DEL → BOM</div>
-        <div class="kpi-sub" id="kpiAirline">IndiGo · 6E-2041</div>
+    <!-- Calm Minimal Landing Footer -->
+    <footer class="bg-white border-t border-slate-200/80 py-8">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm text-slate-500">
+        <p>
+          FogRights explains official Indian DGCA Civil Aviation Requirements in plain language. Not formal legal advice.
+        </p>
+        <button type="button" data-open-verify class="font-medium text-[#0B66C3] hover:text-[#09529E] whitespace-nowrap">
+          Verify a saved proof →
+        </button>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Disruption</div>
-        <div class="kpi-value" id="kpiDisruption">7h 15m Delay</div>
-        <div class="kpi-sub" id="kpiCause">extraordinary</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Verdict</div>
-        <div class="kpi-value" id="kpiVerdict">EXEMPTION_POSSIBLE</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Vault Chain</div>
-        <div class="kpi-value" id="kpiChain">0 Entries</div>
-        <div class="kpi-sub" id="kpiHead">GENESIS</div>
-      </div>
-    </section>
+    </footer>
+  </div>
 
-    <div class="workspace-grid">
-      <!-- LEFT PANEL: TABBED 3-STAGE WORKFLOW -->
-      <section class="card" aria-label="Case Workflow">
-        <div class="step-tabs" role="tablist" aria-label="Workflow steps">
-          <button type="button" class="step-tab" role="tab" id="tab-case" aria-selected="true" aria-controls="panel-case">
-            <span class="step-num">1</span> Flight &amp; Cause
-          </button>
-          <button type="button" class="step-tab" role="tab" id="tab-vault" aria-selected="false" aria-controls="panel-vault">
-            <span class="step-num">2</span> S3 Evidence Vault
-          </button>
-          <button type="button" class="step-tab" role="tab" id="tab-packet" aria-selected="false" aria-controls="panel-packet">
-            <span class="step-num">3</span> Grievance Packet
-          </button>
+  <!-- =========================================================
+       VIEW 2: CLEAN CLIENT-FACING 3-STEP WORKSPACE
+       ========================================================= -->
+  <div id="workspaceView" class="view-panel view-hidden flex flex-col min-h-screen">
+    <!-- Minimal Workspace Header -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <button type="button" id="backToLandingBtn" class="flex items-center gap-2.5 text-left group focus:outline-none">
+          <svg class="w-8 h-8 shrink-0 transition-transform group-hover:scale-105" aria-hidden="true">
+            <use href="#fogrights-mark" />
+          </svg>
+          <div class="leading-tight">
+            <div class="font-display font-bold text-[17px] tracking-[-0.025em] text-[#0F172A]">FogRights</div>
+            <div class="text-[11px] font-medium text-slate-500">India Flight Rights</div>
+          </div>
+        </button>
+
+        <div id="saveBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-[#F1F5F9] text-[#475569] border border-slate-200 transition-colors">
+          <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+          <span>Not saved yet</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1 space-y-6">
+      <!-- Properly Styled 4-Column Summary Strip -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" aria-label="Flight Summary">
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-card">
+          <div class="text-xs font-medium text-slate-500">Flight</div>
+          <div id="kpiFlightRoute" class="font-display font-bold text-lg sm:text-xl text-[#0F172A] tabular-nums mt-1">DEL → BOM</div>
+          <div id="kpiFlightMeta" class="text-xs text-slate-500 mt-0.5 tabular-nums truncate">IndiGo · 6E-2041</div>
         </div>
 
-        <!-- PANEL 1: FLIGHT & CAUSE -->
-        <div id="panel-case" role="tabpanel" aria-labelledby="tab-case">
-          <div class="scenario-grid" role="group" aria-label="Preloaded demo scenarios">
-            <button type="button" class="scenario-card" data-scenario="fog_delay" aria-pressed="true">
-              <div class="scenario-route">DEL → BOM · 6E-2041</div>
-              <div class="scenario-title">Fog Delay (&gt;6h)</div>
-            </button>
-            <button type="button" class="scenario-card" data-scenario="op_cancel" aria-pressed="false">
-              <div class="scenario-route">DEL → BLR · AI-805</div>
-              <div class="scenario-title">Operational Cancel</div>
-            </button>
-            <button type="button" class="scenario-card" data-scenario="azure_outage" aria-pressed="false">
-              <div class="scenario-route">BOM → DEL · QP-1120</div>
-              <div class="scenario-title">Azure Outage</div>
-            </button>
-            <button type="button" class="scenario-card" data-scenario="vague_notice" aria-pressed="false">
-              <div class="scenario-route">DEL → BOM · SG-8169</div>
-              <div class="scenario-title">Vague "Operational Reasons"</div>
-            </button>
-            <button type="button" class="scenario-card" data-scenario="foreign_carrier" aria-pressed="false">
-              <div class="scenario-route">DEL → FRA · LH-761</div>
-              <div class="scenario-title">Foreign Carrier</div>
-            </button>
-          </div>
-
-          <form id="caseForm">
-            <div class="grid-3">
-              <div class="field">
-                <label for="airline">Airline</label>
-                <input id="airline" name="airline" required value="IndiGo" />
-              </div>
-              <div class="field">
-                <label for="flightNumber">Flight</label>
-                <input id="flightNumber" name="flight_number" required value="6E-2041" spellcheck="false" />
-              </div>
-              <div class="field">
-                <label for="carrierType">Carrier</label>
-                <select id="carrierType" name="carrier_type">
-                  <option value="indian">Indian (DGCA)</option>
-                  <option value="foreign">Foreign</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="origin">Origin</label>
-                <input id="origin" name="origin" value="DEL" maxlength="4" />
-              </div>
-              <div class="field">
-                <label for="destination">Destination</label>
-                <input id="destination" name="destination" value="BOM" maxlength="4" />
-              </div>
-              <div class="field">
-                <label for="blockTimeMinutes">Block (min)</label>
-                <input id="blockTimeMinutes" name="block_time_minutes" type="number" min="15" value="130" />
-              </div>
-              <div class="field">
-                <label for="disruptionType">Disruption</label>
-                <select id="disruptionType" name="disruption_type">
-                  <option value="delay">Delay</option>
-                  <option value="cancellation">Cancellation</option>
-                  <option value="denied_boarding">Denied Boarding</option>
-                  <option value="downgrade">Downgrade</option>
-                  <option value="connecting_leg">Connecting Leg</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="scheduledDeparture">Scheduled</label>
-                <input id="scheduledDeparture" name="scheduled_departure" type="datetime-local" required />
-              </div>
-              <div class="field">
-                <label for="revisedDeparture">Revised (Delay)</label>
-                <input id="revisedDeparture" name="revised_departure" type="datetime-local" />
-              </div>
-              <div class="field">
-                <label for="cancellationNoticedAt">Cancel Notice</label>
-                <input id="cancellationNoticedAt" name="cancellation_noticed_at" type="datetime-local" />
-              </div>
-              <div class="field">
-                <label for="causeCategory">Cause</label>
-                <select id="causeCategory" name="cause_category">
-                  <option value="extraordinary">Extraordinary (Fog/ATC)</option>
-                  <option value="operational">Operational</option>
-                  <option value="ambiguous_third_party">3rd-Party Outage</option>
-                  <option value="unspecified">No / generic reason ("operational reasons")</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="statedCause">Stated Reason</label>
-                <input id="statedCause" name="stated_cause" value="Dense fog at Delhi IGI (CAT IIIB low visibility)" />
-              </div>
-              <div class="field">
-                <label for="basicFare">Basic Fare (₹)</label>
-                <input id="basicFare" name="basic_fare_inr" type="number" min="0" value="4200" />
-              </div>
-              <div class="field">
-                <label for="fuelSurcharge">Fuel Surcharge (₹)</label>
-                <input id="fuelSurcharge" name="fuel_surcharge_inr" type="number" min="0" value="800" />
-              </div>
-              <div class="field">
-                <label for="paymentMode">Payment</label>
-                <select id="paymentMode" name="payment_mode">
-                  <option value="credit_card">Credit card</option>
-                  <option value="other">Debit card / UPI / net banking</option>
-                  <option value="cash">Cash</option>
-                  <option value="agent">Agent / OTA</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="grid-3 checks-grid">
-              <label class="checkbox-row"><input id="checkedInOnTime" type="checkbox" checked /> Checked in on time</label>
-              <label class="checkbox-row"><input id="contactDetailsProvided" type="checkbox" checked /> Contact details given</label>
-              <label class="checkbox-row"><input id="alternateRefused" type="checkbox" /> Refused alternate</label>
-              <label class="checkbox-row">Alternate flight offered
-                <select id="alternateOffered" name="alternate_offered">
-                  <option value="">Unknown</option>
-                  <option value="yes">Yes</option>
-                  <option value="no">No</option>
-                </select>
-              </label>
-            </div>
-
-            <div class="actions-row">
-              <button type="submit" class="btn btn-primary">Save Case to AWS</button>
-              <button type="button" id="evalOnlyBtn" class="btn">Evaluate</button>
-              <button type="button" class="btn push-end" data-next-tab="tab-vault">Evidence Vault →</button>
-            </div>
-          </form>
-
-          <div id="capabilityBox" class="notice-box hidden" role="status"></div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-card">
+          <div class="text-xs font-medium text-slate-500">Status</div>
+          <div id="kpiStatus" class="font-display font-bold text-lg sm:text-xl text-[#0F172A] tabular-nums mt-1">7h 15m delay</div>
+          <div id="kpiStatusSub" class="text-xs text-slate-500 mt-0.5 truncate">Dense fog / severe weather</div>
         </div>
 
-        <!-- PANEL 2: S3 EVIDENCE VAULT -->
-        <div id="panel-vault" role="tabpanel" aria-labelledby="tab-vault" hidden>
-          <div class="dropzone">
-            <div class="grid-3">
-              <div class="field">
-                <label for="evidenceType">Evidence Type</label>
-                <select id="evidenceType">
-                  <option value="boarding_pass">Boarding Pass / E-Ticket</option>
-                  <option value="delay_notice">Delay SMS / Email Screenshot</option>
-                  <option value="cancellation_notice">Cancellation Notice</option>
-                  <option value="departure_board">Departure Board Photo</option>
-                  <option value="receipt">Meal / Hotel / Fare Receipt</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="evidenceFile">File (PNG, JPG, WEBP, PDF, TXT — max 5 MB)</label>
-                <input id="evidenceFile" type="file" accept=".png,.jpg,.jpeg,.webp,.pdf,.txt" />
-              </div>
-              <div class="actions-row actions-end">
-                <button type="button" id="uploadBtn" class="btn btn-primary">Upload to S3</button>
-                <button type="button" id="refreshManifestBtn" class="btn">Refresh</button>
-              </div>
-            </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-card flex flex-col justify-between">
+          <div class="text-xs font-medium text-slate-500">Your Rights</div>
+          <div class="mt-1.5">
+            <span id="kpiRightsPill" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border bg-[#FFFBEB] border-[#FDE68A] text-[#92400E]">
+              Rebook or full refund
+            </span>
           </div>
-          <div id="uploadStatus" class="mono status-line mt-2" role="status"></div>
-
-          <div id="manifestBox" class="mt-3">
-            <div id="chainSummary" class="mono muted-copy">Create a case in Step 1, then upload evidence to build the SHA-256 hash chain.</div>
-            <div id="manifestTableWrap" class="table-wrapper hidden" tabindex="0" role="region" aria-label="S3 Evidence Hash Chain">
-              <table id="manifestTable">
-                <thead>
-                  <tr>
-                    <th>Seq</th>
-                    <th>S3 Key &amp; Version</th>
-                    <th>File SHA-256</th>
-                    <th>Entry Hash</th>
-                    <th>S3 Recorded At</th>
-                  </tr>
-                </thead>
-                <tbody></tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="actions-row mt-4">
-            <button type="button" class="btn push-end" data-next-tab="tab-packet">Next: Grievance Packet →</button>
-          </div>
+          <div id="kpiRightsSub" class="text-[11px] text-slate-500 mt-1.5 truncate">Weather rule may apply</div>
         </div>
 
-        <!-- PANEL 3: GRIEVANCE PACKET -->
-        <div id="panel-packet" role="tabpanel" aria-labelledby="tab-packet" hidden>
-          <div class="actions-row mb-3">
-            <button type="button" id="generatePacketBtn" class="btn btn-sky">Generate Grievance Packet</button>
-            <button type="button" id="downloadPacketBtn" class="btn">Download .txt</button>
-            <button type="button" id="copyPacketBtn" class="btn">Copy</button>
-          </div>
-          <label for="packetOutput" class="label-block">Draft for Airline Nodal Officer, Appellate Authority &amp; AirSewa</label>
-          <textarea id="packetOutput" class="mono" placeholder="Click 'Generate Grievance Packet' to compile case summary, timeline, SHA-256 evidence hashes, and cited DGCA clauses..."></textarea>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-card">
+          <div class="text-xs font-medium text-slate-500">Proof Saved</div>
+          <div id="kpiProofCount" class="font-display font-bold text-lg sm:text-xl text-[#0F172A] tabular-nums mt-1">0 files</div>
+          <div id="kpiProofSub" class="text-xs text-slate-500 mt-0.5 truncate">Add ticket or SMS</div>
         </div>
       </section>
 
-      <!-- RIGHT RAIL: LIVE VERDICT & CHRONOLOGICAL TIMELINE -->
-      <aside class="sticky-rail" aria-label="Live Evaluation and Timeline">
-        <section class="card" aria-labelledby="verdict-heading">
-          <div class="verdict-header">
-            <h2 id="verdict-heading">Verdict</h2>
-            <span id="verdictBadge" class="verdict-badge hidden" role="status"></span>
-          </div>
-          <p id="verdictSummary" class="verdict-summary"></p>
-          <div id="rulesMeta" class="hidden"></div>
+      <!-- Clean 3-Step Tab Bar -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-1.5 shadow-sm inline-flex w-full sm:w-auto overflow-x-auto" role="tablist" aria-label="Claim steps">
+        <button type="button" id="tabBtn1" role="tab" aria-selected="true" aria-controls="stepPanel1" data-step="1"
+          class="step-tab flex-1 sm:flex-initial whitespace-nowrap px-4 sm:px-5 py-2.5 rounded-xl text-sm font-semibold transition-all bg-[#0B66C3] text-white shadow-sm">
+          1. Your Flight
+        </button>
+        <button type="button" id="tabBtn2" role="tab" aria-selected="false" aria-controls="stepPanel2" data-step="2"
+          class="step-tab flex-1 sm:flex-initial whitespace-nowrap px-4 sm:px-5 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:text-[#0F172A]">
+          2. Save Your Proof
+        </button>
+        <button type="button" id="tabBtn3" role="tab" aria-selected="false" aria-controls="stepPanel3" data-step="3"
+          class="step-tab flex-1 sm:flex-initial whitespace-nowrap px-4 sm:px-5 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:text-[#0F172A]">
+          3. Complaint Letter
+        </button>
+      </div>
 
-          <div class="rail-section">
-            <h3>Entitlements</h3>
-            <ul id="entitlementsList" class="list-clean"></ul>
-          </div>
+      <!-- Two-Column Main Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1.35fr)_minmax(320px,0.95fr)] gap-6 items-start">
+        <!-- LEFT COLUMN -->
+        <div class="space-y-6">
+          <!-- STEP 1: YOUR FLIGHT -->
+          <section id="stepPanel1" role="tabpanel" aria-labelledby="tabBtn1" class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 shadow-card">
+            <div class="flex items-start justify-between gap-4 mb-6">
+              <div>
+                <h2 class="font-display font-bold text-xl text-[#0F172A]">Your Flight</h2>
+                <p class="text-sm text-slate-500 mt-0.5">Tell us what happened and we'll check your rights automatically.</p>
+              </div>
+              <button type="button" id="clearFormBtn" class="text-xs font-medium text-slate-500 hover:text-[#0B66C3] underline underline-offset-4 shrink-0 pt-1">
+                Clear form
+              </button>
+            </div>
 
-          <div class="rail-section">
-            <h3>Missing Proof</h3>
-            <ul id="missingList" class="list-clean"></ul>
-          </div>
+            <form id="flightForm" class="space-y-7">
+              <!-- Group: Flight Info -->
+              <div class="space-y-3.5">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Flight Info</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label for="airlineInput" class="block text-sm font-medium text-slate-700 mb-1.5">Airline</label>
+                    <input id="airlineInput" type="text" value="IndiGo" placeholder="e.g. IndiGo, Air India"
+                      class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0B66C3]/25 focus:border-[#0B66C3] transition" />
+                  </div>
+                  <div>
+                    <label for="flightNumInput" class="block text-sm font-medium text-slate-700 mb-1.5">Flight Number</label>
+                    <input id="flightNumInput" type="text" value="6E-2041" placeholder="e.g. 6E-2041"
+                      class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-[#0F172A] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0B66C3]/25 focus:border-[#0B66C3] transition" />
+                  </div>
+                  <div>
+                    <label for="originInput" class="block text-sm font-medium text-slate-700 mb-1.5">Departure Airport</label>
+                    <input id="originInput" type="text" value="DEL" maxlength="4" placeholder="e.g. DEL"
+                      class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-[#0F172A] uppercase tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0B66C3]/25 focus:border-[#0B66C3] transition" />
+                  </div>
+                  <div>
+                    <label for="destInput" class="block text-sm font-medium text-slate-700 mb-1.5">Arrival Airport</label>
+                    <input id="destInput" type="text" value="BOM" maxlength="4" placeholder="e.g. BOM"
+                      class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-[#0F172A] uppercase tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0B66C3]/25 focus:border-[#0B66C3] transition" />
+                  </div>
+                </div>
+              </div>
 
-          <div id="clausesTableWrap" class="table-wrapper hidden" tabindex="0" role="region" aria-label="Cited DGCA Clauses">
-            <table id="clausesTable">
-              <thead>
-                <tr>
-                  <th>Clause</th>
-                  <th>Conclusion &amp; Fact</th>
-                </tr>
-              </thead>
-              <tbody></tbody>
-            </table>
-          </div>
-        </section>
+              <!-- Group: What Happened -->
+              <div class="space-y-3.5 pt-5 border-t border-slate-100">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">What Happened</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div class="sm:col-span-2">
+                    <label class="block text-sm font-medium text-slate-700 mb-1.5">Type of disruption</label>
+                    <div class="grid grid-cols-2 gap-2.5 p-1 bg-[#F1F5F9] rounded-xl">
+                      <button type="button" data-disruption="delay" class="disruption-btn py-2 px-3 rounded-lg text-sm font-semibold transition bg-white text-[#0F172A] shadow-sm">
+                        Delay
+                      </button>
+                      <button type="button" data-disruption="cancellation" class="disruption-btn py-2 px-3 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-[#0F172A]">
+                        Cancellation
+                      </button>
+                    </div>
+                  </div>
 
-        <section class="card" aria-labelledby="timeline-heading">
-          <h2 id="timeline-heading">Timeline</h2>
-          <div id="timelineContainer" class="timeline-box"></div>
-        </section>
-      </aside>
-    </div>
+                  <div>
+                    <label for="schedInput" class="block text-sm font-medium text-slate-700 mb-1.5">Scheduled Departure</label>
+                    <input id="schedInput" type="datetime-local" value="2026-12-18T07:00"
+                      class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-[#0F172A] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0B66C3]/25 focus:border-[#0B66C3] transition" />
+                  </div>
 
-    <footer class="footer-bar">
-      <div>Not legal advice · S3 Object Lock proves integrity since upload · Synthetic data only.</div>
-      <details class="endpoint-config">
-        <summary>AWS Endpoint Config</summary>
-        <div class="field mt-2 endpoint-field">
-          <label for="apiBase">Router Function URL</label>
-          <input id="apiBase" type="url" value="https://m2nqyvkx4kir2eiqrvkqrwtnki0nnhub.lambda-url.ap-southeast-2.on.aws" spellcheck="false" />
+                  <div id="revisedWrap">
+                    <label for="revisedInput" class="block text-sm font-medium text-slate-700 mb-1.5">Actual / Revised Departure</label>
+                    <input id="revisedInput" type="datetime-local" value="2026-12-18T14:15"
+                      class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-[#0F172A] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0B66C3]/25 focus:border-[#0B66C3] transition" />
+                  </div>
+
+                  <div id="cancelNoticeWrap" class="hidden">
+                    <label for="cancelNoticeInput" class="block text-sm font-medium text-slate-700 mb-1.5">When did the airline tell you?</label>
+                    <input id="cancelNoticeInput" type="datetime-local" value="2026-12-19T05:00"
+                      class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-[#0F172A] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0B66C3]/25 focus:border-[#0B66C3] transition" />
+                  </div>
+
+                  <div class="sm:col-span-2">
+                    <label for="reasonSelect" class="block text-sm font-medium text-slate-700 mb-1.5">Reason airline gave</label>
+                    <select id="reasonSelect"
+                      class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0B66C3]/25 focus:border-[#0B66C3] transition">
+                      <option value="weather">Dense fog / severe weather</option>
+                      <option value="operational">Airline operational issue</option>
+                      <option value="technical">Technical / crew issue</option>
+                      <option value="atc">Airspace / ATC restriction</option>
+                      <option value="unknown">Unknown / vague reason</option>
+                    </select>
+                  </div>
+
+                  <div class="sm:col-span-2">
+                    <label for="exactWordingInput" class="block text-sm font-medium text-slate-700 mb-1.5">
+                      Airline's exact wording <span class="text-slate-400 font-normal">(optional)</span>
+                    </label>
+                    <input id="exactWordingInput" type="text" value="Dense fog at Delhi IGI (low visibility)" placeholder="Paste text from airline SMS or email"
+                      class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0B66C3]/25 focus:border-[#0B66C3] transition" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Group: Ticket & Choices -->
+              <div class="space-y-3.5 pt-5 border-t border-slate-100">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Ticket &amp; Choices</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <label for="baseFareInput" class="block text-sm font-medium text-slate-700 mb-1.5">Base Fare (₹)</label>
+                    <input id="baseFareInput" type="number" min="0" value="4200" placeholder="4200"
+                      class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-[#0F172A] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0B66C3]/25 focus:border-[#0B66C3] transition" />
+                  </div>
+                  <div>
+                    <label for="taxesInput" class="block text-sm font-medium text-slate-700 mb-1.5">Taxes &amp; Surcharge (₹)</label>
+                    <input id="taxesInput" type="number" min="0" value="800" placeholder="800"
+                      class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-[#0F172A] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0B66C3]/25 focus:border-[#0B66C3] transition" />
+                  </div>
+                  <div>
+                    <label for="paymentSelect" class="block text-sm font-medium text-slate-700 mb-1.5">Payment Method</label>
+                    <select id="paymentSelect"
+                      class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0B66C3]/25 focus:border-[#0B66C3] transition">
+                      <option value="credit_card">Credit card</option>
+                      <option value="debit_card">Debit card</option>
+                      <option value="upi">UPI</option>
+                      <option value="net_banking">Net banking</option>
+                      <option value="travel_agent">Travel agent</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                  <div>
+                    <label for="checkedInSelect" class="block text-sm font-medium text-slate-700 mb-1.5">Checked in on time?</label>
+                    <select id="checkedInSelect"
+                      class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0B66C3]/25 focus:border-[#0B66C3] transition">
+                      <option value="yes">Yes</option>
+                      <option value="no">No</option>
+                      <option value="unknown">Not sure</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="altOfferedSelect" class="block text-sm font-medium text-slate-700 mb-1.5">Were you offered an alternate flight?</label>
+                    <select id="altOfferedSelect"
+                      class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0B66C3]/25 focus:border-[#0B66C3] transition">
+                      <option value="unknown">Not sure / waiting</option>
+                      <option value="yes">Yes, offered another flight</option>
+                      <option value="no">No alternate flight offered</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Collapsible: More flight details -->
+              <details class="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4">
+                <summary class="flex items-center justify-between text-sm font-medium text-slate-700">
+                  <span>More flight details</span>
+                  <svg class="chev w-4 h-4 text-slate-400 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </summary>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4 pt-3 border-t border-slate-200/80">
+                  <div>
+                    <label for="carrierTypeSelect" class="block text-sm font-medium text-slate-700 mb-1.5">Airline jurisdiction</label>
+                    <select id="carrierTypeSelect"
+                      class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0B66C3]/25 focus:border-[#0B66C3] transition">
+                      <option value="indian">Indian carrier (DGCA rules)</option>
+                      <option value="foreign">Foreign carrier</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="durationInput" class="block text-sm font-medium text-slate-700 mb-1.5">Scheduled flight duration (mins)</label>
+                    <input id="durationInput" type="number" min="15" value="130" placeholder="130"
+                      class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-[#0F172A] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0B66C3]/25 focus:border-[#0B66C3] transition" />
+                  </div>
+                </div>
+              </details>
+
+              <!-- Actions -->
+              <div class="pt-2 space-y-3">
+                <div class="flex flex-wrap items-center gap-3">
+                  <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#0B66C3] hover:bg-[#09529E] text-white text-sm font-semibold shadow-sm transition active:scale-[0.99]">
+                    Save My Flight
+                  </button>
+                  <button type="button" data-go-step="2" class="px-5 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-[#0F172A] text-sm font-semibold transition">
+                    Next: Save Your Proof →
+                  </button>
+                </div>
+
+                <!-- Discreet example loader -->
+                <div class="text-xs text-slate-500">
+                  Just exploring?
+                  <button type="button" id="loadExampleBtn" class="text-[#0B66C3] hover:underline font-medium ml-0.5">
+                    Load a fog delay example
+                  </button>
+                </div>
+              </div>
+            </form>
+          </section>
+
+          <!-- STEP 2: SAVE YOUR PROOF -->
+          <section id="stepPanel2" role="tabpanel" aria-labelledby="tabBtn2" class="hidden bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 shadow-card space-y-6">
+            <div>
+              <h2 class="font-display font-bold text-xl text-[#0F172A]">Save Your Proof</h2>
+              <p class="text-sm text-slate-600 mt-1">
+                Every file gets a locked timestamp so the airline can't question when you had it.
+              </p>
+            </div>
+
+            <!-- Document Category Selector -->
+            <div>
+              <label for="docTypeSelect" class="block text-sm font-medium text-slate-700 mb-1.5">What kind of document is this?</label>
+              <select id="docTypeSelect"
+                class="w-full sm:w-80 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0B66C3]/25 focus:border-[#0B66C3] transition">
+                <option value="boarding_pass">Boarding pass / e-ticket</option>
+                <option value="airline_notice">Airline SMS or email</option>
+                <option value="departure_board">Departure board photo</option>
+                <option value="receipt">Food / hotel / cab receipt</option>
+              </select>
+            </div>
+
+            <!-- Friendly Drag & Drop Upload Zone -->
+            <div id="dropZone"
+              class="relative border-2 border-dashed border-slate-300 hover:border-[#0B66C3] rounded-2xl p-8 text-center bg-[#F8FAFC] hover:bg-[#EFF6FF]/60 transition-colors cursor-pointer">
+              <input id="fileInput" type="file" accept=".png,.jpg,.jpeg,.webp,.pdf,.txt" class="sr-only" />
+              <div class="w-12 h-12 rounded-2xl bg-white border border-slate-200 shadow-sm mx-auto flex items-center justify-center text-[#0B66C3] mb-3">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                </svg>
+              </div>
+              <p class="text-sm font-semibold text-[#0F172A]">
+                Drop a screenshot or photo here, or <span class="text-[#0B66C3] underline underline-offset-2">browse files</span>
+              </p>
+              <p class="text-xs text-slate-500 mt-1">PNG, JPG, PDF, or TXT · up to 5 MB</p>
+            </div>
+
+            <!-- Uploaded Proof List -->
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Saved Documents</h3>
+                <span id="savedDocsCount" class="text-xs font-medium text-slate-500 tabular-nums">0 files</span>
+              </div>
+              <div id="proofList" class="space-y-2.5">
+                <div id="proofEmptyState" class="p-5 rounded-xl border border-slate-200/80 bg-[#F8FAFC] text-center text-sm text-slate-500">
+                  No documents added yet. Start with your boarding pass or the airline's delay message.
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100">
+              <button type="button" data-go-step="1" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:text-[#0F172A] hover:bg-slate-100 transition">
+                ← Back to Your Flight
+              </button>
+              <button type="button" data-go-step="3" class="px-5 py-2.5 rounded-xl bg-[#0B66C3] hover:bg-[#09529E] text-white text-sm font-semibold shadow-sm transition">
+                Next: Complaint Letter →
+              </button>
+            </div>
+          </section>
+
+          <!-- STEP 3: COMPLAINT LETTER -->
+          <section id="stepPanel3" role="tabpanel" aria-labelledby="tabBtn3" class="hidden bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 shadow-card space-y-5">
+            <div>
+              <h2 class="font-display font-bold text-xl text-[#0F172A]">Complaint Letter</h2>
+              <p class="text-sm text-slate-500 mt-0.5">A polite, firm draft ready to email your airline's Nodal Officer.</p>
+            </div>
+
+            <!-- Horizontal 4-Column Metadata Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-xl bg-[#F8FAFC] border border-slate-200/80">
+              <div>
+                <div class="text-[11px] font-medium text-slate-500">To</div>
+                <div id="letterMetaTo" class="text-sm font-semibold text-[#0F172A] mt-0.5 truncate">IndiGo Nodal Officer</div>
+              </div>
+              <div>
+                <div class="text-[11px] font-medium text-slate-500">Reference</div>
+                <div id="letterMetaRef" class="text-sm font-semibold text-[#0F172A] mt-0.5 truncate">Not saved</div>
+              </div>
+              <div>
+                <div class="text-[11px] font-medium text-slate-500">Claim Summary</div>
+                <div id="letterMetaClaim" class="text-sm font-semibold text-[#0F172A] mt-0.5 truncate">Rebook or full refund</div>
+              </div>
+              <div>
+                <div class="text-[11px] font-medium text-slate-500">Files Attached</div>
+                <div id="letterMetaFiles" class="text-sm font-semibold text-[#0F172A] mt-0.5 tabular-nums">0 files</div>
+              </div>
+            </div>
+
+            <!-- Action Bar -->
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button type="button" id="generateLetterBtn" class="px-4 py-2.5 rounded-xl bg-[#0B66C3] hover:bg-[#09529E] text-white text-sm font-semibold shadow-sm transition">
+                Generate Letter
+              </button>
+              <button type="button" id="copyLetterBtn" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-[#0F172A] text-sm font-semibold transition">
+                Copy Letter
+              </button>
+              <button type="button" id="downloadLetterBtn" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-[#0F172A] text-sm font-semibold transition">
+                Download (.txt)
+              </button>
+              <button type="button" id="toggleEditLetterBtn" class="ml-auto px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-[#0B66C3] hover:bg-slate-50 transition">
+                Edit text
+              </button>
+            </div>
+
+            <!-- Styled Paper-Like Letter Card -->
+            <div class="rounded-2xl border border-slate-200 bg-[#FAFBFD] p-5 sm:p-7 shadow-inner">
+              <div id="letterPreview" class="text-[14px] leading-[1.7] text-[#1E293B] whitespace-pre-wrap font-sans"></div>
+              <textarea id="letterEditor" class="hidden w-full min-h-[380px] bg-white border border-slate-200 rounded-xl p-4 text-[14px] leading-[1.65] text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-[#0B66C3]/25 focus:border-[#0B66C3]"></textarea>
+            </div>
+
+            <!-- AirSewa Escalation Note -->
+            <div class="flex items-start gap-3 p-4 rounded-xl bg-[#EFF6FF] border border-blue-200/70 text-sm text-[#1E3A5F]">
+              <svg class="w-5 h-5 text-[#0B66C3] shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <p>
+                <strong>Still no reply after 7 days?</strong> File this on AirSewa (<a href="https://airsewa.gov.in" target="_blank" rel="noopener" class="text-[#0B66C3] font-semibold underline underline-offset-2">airsewa.gov.in</a>) with your saved screenshots attached.
+              </p>
+            </div>
+
+            <div class="pt-1 flex items-center justify-between">
+              <button type="button" data-go-step="2" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:text-[#0F172A] hover:bg-slate-100 transition">
+                ← Back to Save Your Proof
+              </button>
+            </div>
+          </section>
         </div>
-      </details>
-    </footer>
-  </main>
 
-  <script src="app.js"></script>
+        <!-- RIGHT COLUMN: PERSISTENT LIVE SUMMARY SIDEBAR -->
+        <aside class="space-y-5 lg:sticky lg:top-24">
+          <!-- What You Can Claim Card -->
+          <section class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-card space-y-5">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <h2 class="font-display font-bold text-base text-[#0F172A]">What You Can Claim</h2>
+                <span id="verdictBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border bg-[#FFFBEB] border-[#FDE68A] text-[#92400E]">
+                  Weather rule may apply
+                </span>
+              </div>
+              <h3 id="verdictHeadline" class="font-display font-bold text-lg text-[#0F172A] leading-snug">
+                Rebook or full refund
+              </h3>
+              <p id="verdictBody" class="text-sm text-slate-600 mt-1.5 leading-relaxed"></p>
+            </div>
+
+            <!-- Your Entitlements -->
+            <div class="pt-4 border-t border-slate-100">
+              <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">Your Entitlements</h4>
+              <ul id="entitlementsList" class="space-y-2.5 text-sm text-slate-700"></ul>
+            </div>
+
+            <!-- Helpful Proof to Add (dynamic) -->
+            <div class="pt-4 border-t border-slate-100">
+              <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">Helpful Proof to Add</h4>
+              <ul id="proofChecklist" class="space-y-2.5 text-sm"></ul>
+            </div>
+
+            <!-- Collapsible Official DGCA Rule References -->
+            <details class="pt-3 border-t border-slate-100">
+              <summary class="flex items-center justify-between text-xs font-semibold text-slate-500 hover:text-[#0B66C3] transition-colors py-1">
+                <span>Official DGCA rule references</span>
+                <svg class="chev w-4 h-4 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </summary>
+              <div id="dgcaRefs" class="mt-3 space-y-2.5 text-xs text-slate-600 leading-relaxed"></div>
+            </details>
+          </section>
+
+          <!-- Flight Timeline Card -->
+          <section class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-card">
+            <h2 class="font-display font-bold text-base text-[#0F172A] mb-4">Flight Timeline</h2>
+            <div id="flightTimeline" class="space-y-0"></div>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <!-- Minimal Workspace Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-10 py-6">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-slate-500">
+        <p>Guidance based on Indian DGCA passenger rights rules. Not formal legal advice.</p>
+        <button type="button" data-open-verify class="font-semibold text-[#0B66C3] hover:text-[#09529E]">
+          Verify a proof
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =========================================================
+       SUBTLE PROOF VERIFICATION MODAL
+       ========================================================= -->
+  <div id="verifyModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0F172A]/45 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="verifyModalTitle">
+    <div class="bg-white w-full max-w-md rounded-2xl border border-slate-200 shadow-2xl p-6 space-y-4">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h2 id="verifyModalTitle" class="font-display font-bold text-lg text-[#0F172A]">Verify a proof</h2>
+          <p class="text-sm text-slate-600 mt-1">
+            Airlines or regulators can enter a proof code from a FogRights complaint letter to confirm an attachment hasn't been changed.
+          </p>
+        </div>
+        <button type="button" id="closeVerifyBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition" aria-label="Close modal">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="verifyForm" class="space-y-3">
+        <div>
+          <label for="verifyCodeInput" class="block text-xs font-medium text-slate-600 mb-1.5">Proof code</label>
+          <input id="verifyCodeInput" type="text" placeholder="e.g. 76bc1417eef6..."
+            class="proof-code w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0B66C3]/25 focus:border-[#0B66C3]" />
+        </div>
+        <div class="flex items-center justify-between gap-3">
+          <button type="button" id="fillSampleCodeBtn" class="text-xs font-medium text-[#0B66C3] hover:underline">
+            Try sample proof code
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#0B66C3] hover:bg-[#09529E] text-white text-sm font-semibold transition">
+            Check Proof
+          </button>
+        </div>
+      </form>
+
+      <div id="verifyResult" class="hidden p-3.5 rounded-xl text-sm border"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    (() => {
+      const MAX_BYTES = 5 * 1024 * 1024;
+      const SAMPLE_PROOF_CODE = "76bc1417eef6d1502a7fe311ce12ddc3";
+
+      const DOC_LABELS = {
+        boarding_pass: "Boarding pass / e-ticket",
+        airline_notice: "Airline SMS or email",
+        departure_board: "Departure board photo",
+        receipt: "Food / hotel / cab receipt",
+      };
+
+      const REASON_LABELS = {
+        weather: "Dense fog / severe weather",
+        operational: "Airline operational issue",
+        technical: "Technical / crew issue",
+        atc: "Airspace / ATC restriction",
+        unknown: "Unknown / vague reason",
+      };
+
+      const state = {
+        disruption: "delay",
+        saved: false,
+        caseRef: "",
+        proofs: [], // { id, name, type, size, timestamp, fingerprint }
+        letterEdited: false,
+      };
+
+      // DOM Helper
+      const $ = (id) => document.getElementById(id);
+
+      // Escape HTML for safe rendering
+      function esc(str) {
+        return String(str ?? "").replace(/[&<>"']/g, (m) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+        }[m]));
+      }
+
+      // Toast Notification
+      function showToast(msg, variant = "default") {
+        const el = document.createElement("div");
+        const styles =
+          variant === "success"
+            ? "bg-[#065F46] text-white border-[#065F46]"
+            : variant === "error"
+            ? "bg-[#991B1B] text-white border-[#991B1B]"
+            : "bg-[#0F172A] text-white border-[#0F172A]";
+        el.className = `toast-enter pointer-events-auto px-4 py-2.5 rounded-xl border shadow-lg text-sm font-medium ${styles}`;
+        el.textContent = msg;
+        $("toastContainer").appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = "0";
+          el.style.transition = "opacity 0.25s ease";
+          setTimeout(() => el.remove(), 260);
+        }, 2600);
+      }
+
+      // Format bytes
+      function formatBytes(bytes) {
+        if (bytes < 1024) return `${bytes} B`;
+        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+      }
+
+      // Format datetime string nicely in IST
+      function formatTime(val) {
+        if (!val) return "—";
+        const d = new Date(val);
+        if (isNaN(d.getTime())) return val;
+        return d.toLocaleString("en-IN", {
+          day: "numeric",
+          month: "short",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+        }) + " IST";
+      }
+
+      // Format currency
+      function formatINR(n) {
+        const num = Number(n) || 0;
+        return "₹" + num.toLocaleString("en-IN");
+      }
+
+      // Compute SHA-256 fingerprint client-side
+      async function computeFingerprint(file) {
+        try {
+          if (window.crypto && crypto.subtle) {
+            const buf = await file.arrayBuffer();
+            const hashBuf = await crypto.subtle.digest("SHA-256", buf);
+            return Array.from(new Uint8Array(hashBuf))
+              .map((b) => b.toString(16).padStart(2, "0"))
+              .join("");
+          }
+        } catch (err) {
+          // Fallback if crypto.subtle unavailable
+        }
+        const seed = `${file.name}-${file.size}-${Date.now()}`;
+        let h = 2166136261;
+        for (let i = 0; i < seed.length; i++) {
+          h ^= seed.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return (h >>> 0).toString(16).padStart(8, "0") + Math.random().toString(16).slice(2, 26);
+      }
+
+      // Read current form values
+      function readFlight() {
+        return {
+          airline: $("airlineInput").value.trim() || "Airline",
+          flightNum: $("flightNumInput").value.trim().toUpperCase() || "—",
+          origin: $("originInput").value.trim().toUpperCase() || "—",
+          dest: $("destInput").value.trim().toUpperCase() || "—",
+          disruption: state.disruption,
+          sched: $("schedInput").value,
+          revised: $("revisedInput").value,
+          cancelNotice: $("cancelNoticeInput").value,
+          reason: $("reasonSelect").value,
+          exactWording: $("exactWordingInput").value.trim(),
+          baseFare: Number($("baseFareInput").value) || 0,
+          taxes: Number($("taxesInput").value) || 0,
+          payment: $("paymentSelect").value,
+          checkedIn: $("checkedInSelect").value,
+          altOffered: $("altOfferedSelect").value,
+          carrierType: $("carrierTypeSelect").value,
+          durationMin: Number($("durationInput").value) || 130,
+        };
+      }
+
+      // =========================================================
+      // LIVE DGCA PASSENGER-RIGHTS RULES ENGINE
+      // =========================================================
+      function evaluateRights(f) {
+        const isExtraordinary = f.reason === "weather" || f.reason === "atc";
+        const schedDate = f.sched ? new Date(f.sched) : null;
+        const revDate = f.revised ? new Date(f.revised) : null;
+        const noticeDate = f.cancelNotice ? new Date(f.cancelNotice) : null;
+
+        let delayMins = 0;
+        if (f.disruption === "delay" && schedDate && revDate && !isNaN(schedDate) && !isNaN(revDate)) {
+          delayMins = Math.max(0, Math.round((revDate - schedDate) / 60000));
+        }
+
+        let noticeHours = null;
+        if (f.disruption === "cancellation" && schedDate && noticeDate && !isNaN(schedDate) && !isNaN(noticeDate)) {
+          noticeHours = Math.max(0, (schedDate - noticeDate) / 3600000);
+        }
+
+        const totalPaid = f.baseFare + f.taxes;
+
+        // Foreign Carrier
+        if (f.carrierType === "foreign") {
+          return {
+            statusText: f.disruption === "delay" ? formatDelay(delayMins) : "Cancelled",
+            pillLabel: "Foreign rules may apply",
+            badgeLabel: "Check details",
+            tone: "slate",
+            headline: "Foreign airline rules may apply",
+            body: "Domestic DGCA compensation rules mainly govern Indian carriers. For foreign airlines, the airline's home-country rules (such as EU261 for European departures) often apply instead.",
+            entitlements: [
+              "Check your ticket terms and the airline's home-country passenger rights policy.",
+              "Keep your boarding pass, delay notice, and expense receipts saved.",
+              "You may still submit a written request to the airline's India Nodal Officer.",
+            ],
+            refs: [
+              { code: "DGCA CAR Sec. 3, Series M, Part IV", desc: "Applies primarily to scheduled Indian domestic and international carriers." },
+            ],
+            delayMins,
+          };
+        }
+
+        // Delay Cases
+        if (f.disruption === "delay") {
+          const dLabel = formatDelay(delayMins);
+          if (delayMins >= 360) {
+            return {
+              statusText: dLabel,
+              pillLabel: "Rebook or full refund",
+              badgeLabel: isExtraordinary ? "Weather rule may apply" : "Strong refund right",
+              tone: isExtraordinary ? "amber" : "emerald",
+              headline: "Rebook or full refund",
+              body: isExtraordinary
+                ? "Because fog, weather, or ATC restrictions are treated as extraordinary circumstances, the airline may not owe free meals or hotel stays — but your right to choose an alternate flight or a full refund still stands for delays over 6 hours."
+                : "Your delay is 6 hours or more due to an issue within the airline's control. You can choose an alternate flight within 6 hours or a full refund, plus meals and refreshments while you wait.",
+              entitlements: [
+                f.payment === "credit_card"
+                  ? "Full refund to your credit card within 7 days, OR an alternate flight at no extra cost."
+                  : "Full refund to your original payment method, OR an alternate flight at no extra cost.",
+                isExtraordinary
+                  ? "Free meals and refreshments may be exempt under weather/ATC rules — ask politely at the counter anyway."
+                  : "Complimentary meals and refreshments during the extended wait (plus hotel if overnight).",
+                "Keep all boarding passes and airline delay messages attached to your claim.",
+              ],
+              refs: [
+                { code: "CAR Sec. 3, Series M, Part IV · Para 3.4 & 3.4.2", desc: "Alternate flight within 6 hours or full refund option for domestic delays exceeding 6 hours." },
+                { code: "Part IV · Para 1.4 & 1.5", desc: "Extraordinary circumstances (dense fog, weather, ATC) may exempt care/facilities, not refund or rebooking rights." },
+                { code: "Part II (Refund Rules)", desc: "Credit card refunds processed within 7 days to the original account." },
+              ],
+              delayMins,
+            };
+          }
+
+          if (delayMins >= 120) {
+            return {
+              statusText: dLabel,
+              pillLabel: isExtraordinary ? "Weather rule may apply" : "Meals & care rights",
+              badgeLabel: isExtraordinary ? "Weather rule may apply" : "Care rights likely",
+              tone: isExtraordinary ? "amber" : "emerald",
+              headline: isExtraordinary ? "Care rights may be limited" : "Meals & refreshments",
+              body: isExtraordinary
+                ? "For a 2–6 hour delay caused by fog or weather, airlines may claim exemption from meal and refreshment obligations. Keep your ticket and SMS in case the delay crosses 6 hours."
+                : "For a delay between 2 and 6 hours within the airline's control, you are generally entitled to complimentary meals and refreshments depending on your waiting time.",
+              entitlements: [
+                isExtraordinary
+                  ? "Ask the airline desk for refreshments as a goodwill gesture, though exemptions apply for severe weather."
+                  : "Complimentary meals and refreshments proportionate to your waiting time.",
+                "If your delay extends past 6 hours, your right to a full refund or alternate flight kicks in.",
+              ],
+              refs: [
+                { code: "CAR Sec. 3, Series M, Part IV · Para 3.4.1 & 3.8", desc: "Meals and refreshments for qualifying delays of 2+ hours (based on block time)." },
+                { code: "Part IV · Para 1.4 & 1.5", desc: "Extraordinary circumstances may exempt delay facilities." },
+              ],
+              delayMins,
+            };
+          }
+
+          return {
+            statusText: delayMins > 0 ? dLabel : "On time / short delay",
+            pillLabel: "Check details",
+            badgeLabel: "Check details",
+            tone: "slate",
+            headline: "Minimal statutory relief under 2 hours",
+            body: "Delays under 2 hours generally do not trigger mandatory meals, refunds, or compensation under Indian rules. Keep your boarding pass and delay messages in case your flight is pushed back further.",
+            entitlements: [
+              "Keep tracking your revised departure time — rights increase at 2 hours and 6 hours.",
+              "Save your airline SMS/email and boarding pass for your records.",
+            ],
+            refs: [
+              { code: "CAR Sec. 3, Series M, Part IV · Para 3.4", desc: "Facility thresholds begin at 2 hours delay depending on scheduled flight duration." },
+            ],
+            delayMins,
+          };
+        }
+
+        // Cancellation Cases
+        const tierCap = f.durationMin <= 60 ? 5000 : f.durationMin <= 120 ? 7500 : 10000;
+        const compAmount = totalPaid > 0 ? Math.min(tierCap, totalPaid) : tierCap;
+
+        if (isExtraordinary) {
+          return {
+            statusText: "Cancelled",
+            pillLabel: "Rebook or full refund",
+            badgeLabel: "Weather rule may apply",
+            tone: "amber",
+            headline: "Refund or alternate flight",
+            body: "Because the cancellation is listed as weather or ATC-related, cash compensation is generally exempt. However, you still have the right to a full refund or an alternate flight at no extra cost.",
+            entitlements: [
+              "Full refund of your ticket amount, OR an alternate flight to your destination.",
+              "Cash compensation is usually exempted for verified severe weather or ATC closures.",
+              f.altOffered === "no" ? "Note in your letter that no alternate flight was offered." : "Save proof of the airline's cancellation message.",
+            ],
+            refs: [
+              { code: "CAR Sec. 3, Series M, Part IV · Para 3.3.1 & 3.3.4", desc: "Refund or alternate flight still applies; extraordinary circumstances exempt cash compensation." },
+              { code: "Part IV · Para 1.4 & 1.5", desc: "Extraordinary circumstances beyond the airline's control." },
+            ],
+            delayMins: 0,
+          };
+        }
+
+        const shortNotice = noticeHours === null || noticeHours < 24;
+        if (shortNotice) {
+          return {
+            statusText: noticeHours !== null ? `Cancelled (${noticeHours.toFixed(1)}h notice)` : "Cancelled",
+            pillLabel: "Cash refund/comp likely",
+            badgeLabel: "Cash refund/comp likely",
+            tone: "emerald",
+            headline: `Refund + up to ${formatINR(compAmount)} compensation`,
+            body: "For a cancellation with less than 24 hours' notice caused by an operational, technical, or crew issue, you are generally entitled to an alternate flight or full refund, plus cash compensation capped by flight duration or your fare + fuel surcharge (whichever is lower).",
+            entitlements: [
+              `Possible cash compensation of up to ${formatINR(compAmount)} (flight-length cap ${formatINR(tierCap)}, or base fare + fuel surcharge if lower).`,
+              "Full refund of your ticket, OR an alternate flight at no extra cost.",
+              "Meals and refreshments while waiting for your alternate flight.",
+            ],
+            refs: [
+              { code: "CAR Sec. 3, Series M, Part IV · Para 3.3.2", desc: "Compensation tiers of ₹5,000 (≤1 hr), ₹7,500 (1–2 hrs), or ₹10,000 (>2 hrs), or basic fare + fuel surcharge, whichever is less." },
+              { code: "Part IV · Para 3.3.1", desc: "Alternate flight or full refund for operational cancellations." },
+            ],
+            delayMins: 0,
+          };
+        }
+
+        return {
+          statusText: `Cancelled (${Math.round(noticeHours)}h notice)`,
+          pillLabel: "Rebook or full refund",
+          badgeLabel: "Check details",
+          tone: "amber",
+          headline: "Alternate flight or full refund",
+          body: "Because the airline gave more than 24 hours' notice before departure, cash compensation may not apply — but you can still choose an alternate flight or a full refund.",
+          entitlements: [
+            "Full refund of your ticket amount, OR an alternate flight at no extra cost.",
+            "Keep the cancellation email showing exactly when you were notified.",
+          ],
+          refs: [
+            { code: "CAR Sec. 3, Series M, Part IV · Para 3.3.1", desc: "Refund or rebooking rights apply for cancelled flights." },
+          ],
+          delayMins: 0,
+        };
+      }
+
+      function formatDelay(mins) {
+        if (!mins || mins <= 0) return "0m delay";
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        if (h === 0) return `${m}m delay`;
+        if (m === 0) return `${h}h delay`;
+        return `${h}h ${m}m delay`;
+      }
+
+      function toneClasses(tone) {
+        if (tone === "emerald") return "bg-[#ECFDF5] border-[#A7F3D0] text-[#065F46]";
+        if (tone === "amber") return "bg-[#FFFBEB] border-[#FDE68A] text-[#92400E]";
+        return "bg-[#F1F5F9] border-slate-200 text-[#475569]";
+      }
+
+      // =========================================================
+      // RENDER UI FROM STATE + FORM
+      // =========================================================
+      function renderAll() {
+        const f = readFlight();
+        const r = evaluateRights(f);
+
+        // 4-Column Summary Strip
+        $("kpiFlightRoute").textContent = `${f.origin} → ${f.dest}`;
+        $("kpiFlightMeta").textContent = `${f.airline} · ${f.flightNum}`;
+        $("kpiStatus").textContent = r.statusText;
+        $("kpiStatusSub").textContent = REASON_LABELS[f.reason] || "Flight update";
+
+        const pill = $("kpiRightsPill");
+        pill.className = `inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${toneClasses(r.tone)}`;
+        pill.textContent = r.pillLabel;
+        $("kpiRightsSub").textContent = r.badgeLabel;
+
+        const fileCountText = `${state.proofs.length} ${state.proofs.length === 1 ? "file" : "files"}`;
+        $("kpiProofCount").textContent = fileCountText;
+        $("kpiProofSub").textContent = state.proofs.length > 0 ? "Locked with timestamp" : "Add ticket or SMS";
+        $("savedDocsCount").textContent = fileCountText;
+
+        // Right Sidebar Verdict Card
+        const vb = $("verdictBadge");
+        vb.className = `inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border ${toneClasses(r.tone)}`;
+        vb.textContent = r.badgeLabel;
+        $("verdictHeadline").textContent = r.headline;
+        $("verdictBody").textContent = r.body;
+
+        $("entitlementsList").innerHTML = r.entitlements
+          .map(
+            (item) => `
+          <li class="flex items-start gap-2.5">
+            <svg class="w-4 h-4 text-[#059669] shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            <span>${esc(item)}</span>
+          </li>`
+          )
+          .join("");
+
+        // Dynamic Helpful Proof Checklist
+        const hasTicket = state.proofs.some((p) => p.type === "boarding_pass");
+        const hasNotice = state.proofs.some((p) => p.type === "airline_notice" || p.type === "departure_board");
+        const checks = [
+          { done: hasTicket, label: "Boarding pass or e-ticket" },
+          { done: hasNotice, label: "Airline SMS, email, or departure board" },
+        ];
+        $("proofChecklist").innerHTML = checks
+          .map(
+            (c) => `
+          <li class="flex items-center gap-2.5 ${c.done ? "text-[#065F46]" : "text-slate-600"}">
+            <span class="w-4 h-4 rounded-full flex items-center justify-center shrink-0 border ${
+              c.done ? "bg-[#ECFDF5] border-[#A7F3D0] text-[#059669]" : "bg-white border-slate-300"
+            }">
+              ${c.done ? `<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>` : ""}
+            </span>
+            <span class="${c.done ? "line-through decoration-emerald-400/70" : ""}">${esc(c.label)}</span>
+          </li>`
+          )
+          .join("");
+
+        // DGCA References Accordion
+        $("dgcaRefs").innerHTML = r.refs
+          .map(
+            (ref) => `
+          <div class="p-2.5 rounded-lg bg-[#F8FAFC] border border-slate-200/70">
+            <div class="font-semibold text-[#0F172A]">${esc(ref.code)}</div>
+            <div class="text-slate-600 mt-0.5">${esc(ref.desc)}</div>
+          </div>`
+          )
+          .join("");
+
+        // Flight Timeline
+        const events = [];
+        if (f.sched) {
+          events.push({ title: "Scheduled Departure", sub: `${f.origin} → ${f.dest} · ${f.airline} ${f.flightNum}`, time: formatTime(f.sched), dot: "bg-slate-400" });
+        }
+        if (f.disruption === "delay" && f.revised) {
+          events.push({
+            title: "Revised / Actual Departure",
+            sub: r.statusText,
+            time: formatTime(f.revised),
+            dot: r.tone === "emerald" ? "bg-[#059669]" : "bg-[#D97706]",
+          });
+        }
+        if (f.disruption === "cancellation" && f.cancelNotice) {
+          events.push({ title: "Cancellation Notice", sub: REASON_LABELS[f.reason], time: formatTime(f.cancelNotice), dot: "bg-[#D97706]" });
+        }
+        state.proofs.forEach((p) => {
+          events.push({ title: `Proof saved: ${p.name}`, sub: DOC_LABELS[p.type] || "Document", time: p.timestamp, dot: "bg-[#0B66C3]" });
+        });
+
+        $("flightTimeline").innerHTML = events
+          .map(
+            (ev, idx) => `
+          <div class="flex gap-3">
+            <div class="flex flex-col items-center">
+              <span class="w-2.5 h-2.5 rounded-full ${ev.dot} mt-1.5 shrink-0"></span>
+              ${idx < events.length - 1 ? `<span class="w-[1.5px] flex-1 bg-slate-200 my-1 min-h-[24px]"></span>` : ""}
+            </div>
+            <div class="${idx < events.length - 1 ? "pb-4" : ""} min-w-0">
+              <div class="text-sm font-semibold text-[#0F172A] truncate">${esc(ev.title)}</div>
+              <div class="text-xs text-slate-500 mt-0.5">${esc(ev.sub)}</div>
+              <div class="text-[11px] font-medium text-slate-400 tabular-nums mt-0.5">${esc(ev.time)}</div>
+            </div>
+          </div>`
+          )
+          .join("");
+
+        // Step 3 Metadata Grid
+        $("letterMetaTo").textContent = `${f.airline} Nodal Officer`;
+        $("letterMetaRef").textContent = state.saved ? state.caseRef : "Not saved";
+        $("letterMetaClaim").textContent = r.pillLabel;
+        $("letterMetaFiles").textContent = fileCountText;
+
+        // Auto-refresh letter preview if user hasn't manually edited
+        if (!state.letterEdited) {
+          updateLetterText(f, r);
+        }
+      }
+
+      function buildLetterText(f, r) {
+        const total = f.baseFare + f.taxes;
+        const whenLine =
+          f.disruption === "delay"
+            ? `scheduled to depart at ${formatTime(f.sched)} and was delayed until ${formatTime(f.revised)} (${r.statusText}).`
+            : `scheduled to depart at ${formatTime(f.sched)} and was cancelled${f.cancelNotice ? ` (notice received ${formatTime(f.cancelNotice)})` : ""}.`;
+
+        const attachedSection =
+          state.proofs.length > 0
+            ? state.proofs
+                .map((p, i) => `  ${i + 1}. ${p.name} (${DOC_LABELS[p.type] || "Document"}) — saved ${p.timestamp} [Proof ID: ${p.fingerprint.slice(0, 12)}]`)
+                .join("\n")
+            : "  (No files attached yet — upload your boarding pass or airline notice in Step 2.)";
+
+        const refLine = state.saved ? `Reference: ${state.caseRef}\n` : "";
+
+        return `${refLine}To: Nodal Officer, ${f.airline}
+Subject: Passenger Rights Request — ${f.airline} ${f.flightNum} (${f.origin} to ${f.dest})
+
+Dear Nodal Officer,
+
+I am writing regarding my booking on ${f.airline} flight ${f.flightNum} from ${f.origin} to ${f.dest}, which was ${whenLine}
+
+Reason communicated by the airline: ${f.exactWording || REASON_LABELS[f.reason] || "Not specified"}.
+Total fare paid: ${total > 0 ? formatINR(total) : "As per ticket"} (Base fare: ${formatINR(f.baseFare)}, Taxes & surcharge: ${formatINR(f.taxes)}).
+
+Under Indian DGCA passenger rights rules, I respectfully request confirmation of my eligible options: ${r.headline}. Specifically, please confirm:
+${r.entitlements.map((e) => `  - ${e}`).join("\n")}
+
+Supporting documents prepared with this request:
+${attachedSection}
+
+Please reply to this message with an update within 7 days. If this matter remains unresolved, I will escalate it through the Ministry of Civil Aviation's AirSewa portal (airsewa.gov.in).
+
+Thank you for your prompt assistance.
+
+Sincerely,
+[Your Full Name]
+[Your PNR / Booking Reference]
+[Your Phone Number]`;
+      }
+
+      function updateLetterText(f = readFlight(), r = evaluateRights(f)) {
+        const text = buildLetterText(f, r);
+        $("letterPreview").textContent = text;
+        $("letterEditor").value = text;
+      }
+
+      // Render Uploaded Proof Cards
+      function renderProofList() {
+        const container = $("proofList");
+        if (state.proofs.length === 0) {
+          container.innerHTML = `<div class="p-5 rounded-xl border border-slate-200/80 bg-[#F8FAFC] text-center text-sm text-slate-500">
+            No documents added yet. Start with your boarding pass or the airline's delay message.
+          </div>`;
+          return;
+        }
+
+        container.innerHTML = state.proofs
+          .map(
+            (p) => `
+          <div class="p-4 rounded-xl border border-slate-200 bg-white shadow-sm flex flex-col gap-2">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-sm font-semibold text-[#0F172A] truncate">${esc(p.name)}</span>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#F1F5F9] text-slate-600">
+                    ${esc(DOC_LABELS[p.type] || "Document")}
+                  </span>
+                </div>
+                <div class="text-xs text-slate-500 mt-1 tabular-nums">
+                  ${esc(formatBytes(p.size))} · Saved ${esc(p.timestamp)}
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#ECFDF5] border border-[#A7F3D0] text-[#065F46]">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                  Locked
+                </span>
+                <button type="button" data-remove-proof="${esc(p.id)}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" aria-label="Remove file">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <details class="pt-1 border-t border-slate-100">
+              <summary class="text-[11px] font-medium text-slate-400 hover:text-[#0B66C3] inline-flex items-center gap-1">
+                <span>Technical ID</span>
+                <svg class="chev w-3 h-3 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </summary>
+              <div class="proof-code text-[11px] text-slate-500 mt-1 break-all">${esc(p.fingerprint)}</div>
+            </details>
+          </div>`
+          )
+          .join("");
+      }
+
+      // Switch View (Landing <-> Workspace)
+      function showWorkspace() {
+        $("landingView").classList.add("view-hidden");
+        $("workspaceView").classList.remove("view-hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        renderAll();
+      }
+
+      function showLanding() {
+        $("workspaceView").classList.add("view-hidden");
+        $("landingView").classList.remove("view-hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      // Switch Step Tabs
+      function goToStep(stepNum) {
+        document.querySelectorAll(".step-tab").forEach((btn) => {
+          const active = Number(btn.dataset.step) === stepNum;
+          btn.setAttribute("aria-selected", String(active));
+          if (active) {
+            btn.className = "step-tab flex-1 sm:flex-initial whitespace-nowrap px-4 sm:px-5 py-2.5 rounded-xl text-sm font-semibold transition-all bg-[#0B66C3] text-white shadow-sm";
+          } else {
+            btn.className = "step-tab flex-1 sm:flex-initial whitespace-nowrap px-4 sm:px-5 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:text-[#0F172A]";
+          }
+        });
+        [1, 2, 3].forEach((n) => {
+          $(`stepPanel${n}`).classList.toggle("hidden", n !== stepNum);
+        });
+        if (stepNum === 3) renderAll();
+      }
+
+      // Toggle Disruption (Delay / Cancellation)
+      function setDisruption(mode) {
+        state.disruption = mode;
+        document.querySelectorAll(".disruption-btn").forEach((btn) => {
+          const active = btn.dataset.disruption === mode;
+          btn.className = active
+            ? "disruption-btn py-2 px-3 rounded-lg text-sm font-semibold transition bg-white text-[#0F172A] shadow-sm"
+            : "disruption-btn py-2 px-3 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-[#0F172A]";
+        });
+        $("revisedWrap").classList.toggle("hidden", mode !== "delay");
+        $("cancelNoticeWrap").classList.toggle("hidden", mode !== "cancellation");
+        renderAll();
+      }
+
+      // Handle Files Added
+      async function handleFiles(fileList) {
+        const type = $("docTypeSelect").value;
+        for (const file of Array.from(fileList)) {
+          if (file.size === 0) {
+            showToast("That file looks empty.", "error");
+            continue;
+          }
+          if (file.size > MAX_BYTES) {
+            showToast(`${file.name} exceeds 5 MB limit.`, "error");
+            continue;
+          }
+          const fingerprint = await computeFingerprint(file);
+          const ts = new Date().toLocaleString("en-IN", {
+            day: "numeric",
+            month: "short",
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false,
+          }) + " IST";
+          state.proofs.push({
+            id: `${Date.now()}-${Math.random().toString(16).slice(2, 7)}`,
+            name: file.name,
+            type,
+            size: file.size,
+            timestamp: ts,
+            fingerprint,
+          });
+          showToast(`Saved ${file.name} with locked timestamp`, "success");
+        }
+        renderProofList();
+        renderAll();
+      }
+
+      // Boarding Pass Preview Status Toggle
+      let previewFlipped = false;
+      function togglePreviewBadge() {
+        previewFlipped = !previewFlipped;
+        const btn = $("previewStatusBtn");
+        const txt = $("previewStatusText");
+        if (previewFlipped) {
+          btn.className = "inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer bg-[#ECFDF5] border-[#A7F3D0] text-[#065F46]";
+          txt.textContent = "Refund or Rebook Rights";
+        } else {
+          btn.className = "inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer bg-[#FFFBEB] border-[#FDE68A] text-[#92400E]";
+          txt.textContent = "Delayed 7h 15m";
+        }
+      }
+      setInterval(togglePreviewBadge, 4200);
+      $("previewStatusBtn").addEventListener("click", togglePreviewBadge);
+
+      // Navigation Listeners
+      document.querySelectorAll("[data-enter-workspace]").forEach((el) => el.addEventListener("click", showWorkspace));
+      $("backToLandingBtn").addEventListener("click", showLanding);
+      document.querySelectorAll(".step-tab").forEach((el) => el.addEventListener("click", () => goToStep(Number(el.dataset.step))));
+      document.querySelectorAll("[data-go-step]").forEach((el) => el.addEventListener("click", () => goToStep(Number(el.dataset.goStep))));
+      document.querySelectorAll(".disruption-btn").forEach((el) => el.addEventListener("click", () => setDisruption(el.dataset.disruption)));
+
+      // Live Form Updates
+      $("flightForm").addEventListener("input", () => {
+        state.letterEdited = false;
+        renderAll();
+      });
+      $("flightForm").addEventListener("change", () => {
+        state.letterEdited = false;
+        renderAll();
+      });
+
+      // Save My Flight
+      $("flightForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        state.saved = true;
+        if (!state.caseRef) {
+          state.caseRef = `FR-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
+        }
+        const badge = $("saveBadge");
+        badge.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0] transition-colors";
+        badge.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg><span>Saved</span>`;
+        showToast("Flight details saved", "success");
+        renderAll();
+      });
+
+      // Clear Form & Load Fog Delay Example
+      $("clearFormBtn").addEventListener("click", () => {
+        $("airlineInput").value = "";
+        $("flightNumInput").value = "";
+        $("originInput").value = "";
+        $("destInput").value = "";
+        $("exactWordingInput").value = "";
+        $("baseFareInput").value = "";
+        $("taxesInput").value = "";
+        state.letterEdited = false;
+        renderAll();
+        showToast("Form cleared");
+      });
+
+      $("loadExampleBtn").addEventListener("click", () => {
+        $("airlineInput").value = "IndiGo";
+        $("flightNumInput").value = "6E-2041";
+        $("originInput").value = "DEL";
+        $("destInput").value = "BOM";
+        $("schedInput").value = "2026-12-18T07:00";
+        $("revisedInput").value = "2026-12-18T14:15";
+        $("reasonSelect").value = "weather";
+        $("exactWordingInput").value = "Dense fog at Delhi IGI (low visibility)";
+        $("baseFareInput").value = "4200";
+        $("taxesInput").value = "800";
+        $("paymentSelect").value = "credit_card";
+        $("checkedInSelect").value = "yes";
+        $("altOfferedSelect").value = "unknown";
+        $("carrierTypeSelect").value = "indian";
+        $("durationInput").value = "130";
+        setDisruption("delay");
+        state.letterEdited = false;
+        renderAll();
+        showToast("Loaded fog delay example");
+      });
+
+      // Drop Zone & File Input
+      const dz = $("dropZone");
+      const fi = $("fileInput");
+      dz.addEventListener("click", () => fi.click());
+      fi.addEventListener("change", () => {
+        if (fi.files.length) handleFiles(fi.files);
+        fi.value = "";
+      });
+      ["dragenter", "dragover"].forEach((evt) => {
+        dz.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dz.classList.add("border-[#0B66C3]", "bg-[#EFF6FF]");
+        });
+      });
+      ["dragleave", "drop"].forEach((evt) => {
+        dz.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dz.classList.remove("border-[#0B66C3]", "bg-[#EFF6FF]");
+        });
+      });
+      dz.addEventListener("drop", (e) => {
+        if (e.dataTransfer?.files?.length) handleFiles(e.dataTransfer.files);
+      });
+
+      // Remove Proof
+      $("proofList").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-remove-proof]");
+        if (!btn) return;
+        const id = btn.dataset.removeProof;
+        state.proofs = state.proofs.filter((p) => p.id !== id);
+        renderProofList();
+        renderAll();
+        showToast("Document removed");
+      });
+
+      // Letter Actions
+      $("generateLetterBtn").addEventListener("click", () => {
+        state.letterEdited = false;
+        updateLetterText();
+        showToast("Complaint letter updated", "success");
+      });
+
+      $("toggleEditLetterBtn").addEventListener("click", () => {
+        const preview = $("letterPreview");
+        const editor = $("letterEditor");
+        const editing = editor.classList.contains("hidden");
+        if (editing) {
+          editor.value = preview.textContent;
+          preview.classList.add("hidden");
+          editor.classList.remove("hidden");
+          $("toggleEditLetterBtn").textContent = "Done editing";
+          state.letterEdited = true;
+          editor.focus();
+        } else {
+          preview.textContent = editor.value;
+          editor.classList.add("hidden");
+          preview.classList.remove("hidden");
+          $("toggleEditLetterBtn").textContent = "Edit text";
+        }
+      });
+
+      $("copyLetterBtn").addEventListener("click", () => {
+        const text = $("letterEditor").classList.contains("hidden")
+          ? $("letterPreview").textContent
+          : $("letterEditor").value;
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast("Letter copied to clipboard", "success");
+        } catch (err) {
+          showToast("Select and copy the letter text manually", "error");
+        }
+        ta.remove();
+      });
+
+      $("downloadLetterBtn").addEventListener("click", () => {
+        const text = $("letterEditor").classList.contains("hidden")
+          ? $("letterPreview").textContent
+          : $("letterEditor").value;
+        const f = readFlight();
+        const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `FogRights-${f.flightNum || "complaint"}.txt`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("Downloaded complaint letter", "success");
+      });
+
+      // Verification Modal
+      const verifyModal = $("verifyModal");
+      const openVerify = () => {
+        verifyModal.classList.remove("hidden");
+        $("verifyResult").classList.add("hidden");
+        setTimeout(() => $("verifyCodeInput").focus(), 50);
+      };
+      const closeVerify = () => verifyModal.classList.add("hidden");
+
+      document.querySelectorAll("[data-open-verify]").forEach((el) => el.addEventListener("click", openVerify));
+      $("closeVerifyBtn").addEventListener("click", closeVerify);
+      verifyModal.addEventListener("click", (e) => {
+        if (e.target === verifyModal) closeVerify();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !verifyModal.classList.contains("hidden")) closeVerify();
+      });
+
+      $("fillSampleCodeBtn").addEventListener("click", () => {
+        $("verifyCodeInput").value = state.proofs[0]?.fingerprint.slice(0, 16) || SAMPLE_PROOF_CODE.slice(0, 16);
+      });
+
+      $("verifyForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const query = $("verifyCodeInput").value.trim().toLowerCase();
+        const resEl = $("verifyResult");
+        resEl.classList.remove("hidden");
+
+        if (!query || query.length < 8) {
+          resEl.className = "p-3.5 rounded-xl text-sm border bg-[#FFFBEB] border-[#FDE68A] text-[#92400E]";
+          resEl.textContent = "Please enter at least 8 characters of a proof code.";
+          return;
+        }
+
+        const matchedProof = state.proofs.find((p) => p.fingerprint.toLowerCase().startsWith(query));
+        if (matchedProof) {
+          resEl.className = "p-3.5 rounded-xl text-sm border bg-[#ECFDF5] border-[#A7F3D0] text-[#065F46]";
+          resEl.innerHTML = `<strong>Verified match:</strong> ${esc(matchedProof.name)} was saved at ${esc(matchedProof.timestamp)} and matches this proof code.`;
+        } else if (SAMPLE_PROOF_CODE.startsWith(query)) {
+          resEl.className = "p-3.5 rounded-xl text-sm border bg-[#ECFDF5] border-[#A7F3D0] text-[#065F46]";
+          resEl.innerHTML = `<strong>Sample verified:</strong> This example proof code matches the original unaltered notice timestamp.`;
+        } else {
+          resEl.className = "p-3.5 rounded-xl text-sm border bg-[#F1F5F9] border-slate-200 text-[#475569]";
+          resEl.textContent = "No matching proof found in this session. Double-check the code or confirm the file has not been modified.";
+        }
+      });
+
+      // Initial Render
+      renderAll();
+    })();
+  </script>
 </body>
 </html>

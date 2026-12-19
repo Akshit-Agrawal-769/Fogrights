@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FogRights — Public Evidence Hash Verify</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -11,140 +14,51 @@
     <div class="container header-inner">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">FR</div>
-        <div>
+        <div class="brand-text">
           <h1>FogRights Public Verify</h1>
-          <p>Verify whether any file matches a tamper-evident SHA-256 entry in the AWS S3/DynamoDB vault</p>
+          <p class="brand-sub">SHA-256 Chain Lookup</p>
         </div>
       </div>
       <div class="header-right">
-        <a class="btn" href="index.html">Back to Case Vault</a>
+        <a class="btn" href="index.html">← Back to Case Vault</a>
       </div>
     </div>
   </header>
 
   <main class="container page-top">
-    <section class="card">
-      <h2><span class="step-num">✓</span> Verify Evidence Integrity</h2>
-      <div class="grid-2">
+    <section class="card card-narrow">
+      <h2>Verify Evidence Integrity</h2>
+      <p class="muted-copy mt-1">
+        Files are hashed locally in your browser using Web Crypto SHA-256 and never leave your device. Only the 64-character digest is checked against the AWS DynamoDB vault chain.
+      </p>
+
+      <div class="dropzone mt-3" id="verifyDropzone">
         <div class="field">
-          <label for="verifyFile">Select Any File (Hashed locally via Web Crypto SHA-256)</label>
+          <label for="verifyFile">Select or Drop File to Hash Locally</label>
           <input id="verifyFile" type="file" />
         </div>
-        <div class="field">
-          <label for="verifyApiBase">AWS Router Function URL</label>
-          <input id="verifyApiBase" type="url" value="https://m2nqyvkx4kir2eiqrvkqrwtnki0nnhub.lambda-url.ap-southeast-2.on.aws" spellcheck="false" />
-        </div>
+        <div class="dropzone-hint">Edit even 1 byte in a copy of an uploaded notice to verify that its digest no longer matches.</div>
       </div>
 
       <div class="field mt-3">
         <label for="hashInput">Or Paste 64-char SHA-256 Hex</label>
         <div class="flex-row-gap">
           <input id="hashInput" class="mono" placeholder="e.g. 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08" spellcheck="false" />
+          <button id="copyHashBtn" type="button" class="btn nowrap">Copy</button>
           <button id="verifyBtn" type="button" class="btn btn-primary nowrap">Verify Hash</button>
         </div>
       </div>
 
-      <div id="verifyResult" class="notice-box hidden mt-4" role="status"></div>
+      <div id="verifyResult" class="notice-box hidden mt-4" role="status" aria-live="polite"></div>
     </section>
 
-    <footer class="footer-bar">
-      <div>Live demo tip: Upload an original screenshot to a case, verify it here (<strong>MATCHED</strong>), then edit 1 byte in a copy and re-upload to see <strong>MISMATCH / NOT FOUND</strong>.</div>
+    <footer class="footer-bar card-narrow">
+      <div>Proves whether the exact byte sequence was anchored in FogRights S3 Object Lock.</div>
+      <details class="endpoint-config">
+        <summary>AWS Endpoint Config</summary>
+        <div class="field mt-2 endpoint-field">
+          <label for="verifyApiBase">Router Function URL</label>
+          <input id="verifyApiBase" class="mono" type="url" value="https://m2nqyvkx4kir2eiqrvkqrwtnki0nnhub.lambda-url.ap-southeast-2.on.aws" spellcheck="false" />
+        </div>
+      </details>
     </footer>
-  </main>
-
-  <script>
-    const fileEl = document.getElementById("verifyFile");
-    const hashEl = document.getElementById("hashInput");
-    const apiEl = document.getElementById("verifyApiBase");
-    const resultEl = document.getElementById("verifyResult");
-    const btnEl = document.getElementById("verifyBtn");
-
-    function setResultBox(variant, html) {
-      resultEl.className = "notice-box mt-4";
-      if (variant === "error") resultEl.classList.add("notice-error");
-      if (variant === "warn") resultEl.classList.add("notice-warn");
-      resultEl.innerHTML = html;
-      resultEl.classList.remove("hidden");
-    }
-
-    async function sha256Hex(file) {
-      const buf = await file.arrayBuffer();
-      const digest = await crypto.subtle.digest("SHA-256", buf);
-      return Array.from(new Uint8Array(digest))
-        .map((b) => b.toString(16).padStart(2, "0"))
-        .join("");
-    }
-
-    async function runVerify() {
-      const sha = hashEl.value.trim().toLowerCase();
-      if (!sha) {
-        setResultBox("warn", `<span class="verdict-badge verdict-EXEMPTION_POSSIBLE">MISSING HASH</span> <span class="mono">Choose a file or enter a SHA-256 hex digest first.</span>`);
-        return;
-      }
-
-      btnEl.disabled = true;
-      btnEl.textContent = "Verifying...";
-      setResultBox("info", "Checking DynamoDB evidence chain...");
-
-      try {
-        const base = apiEl.value.trim().replace(/\/+$/, "");
-        const res = await fetch(`${base}/verify`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ file_sha256: sha }),
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          setResultBox("error", `<span class="verdict-badge verdict-OUT_OF_SCOPE">INVALID</span> <span class="mono">${data.error || "Bad request"}</span>`);
-          return;
-        }
-        if (data.matched) {
-          setResultBox(
-            "ok",
-            `
-            <span class="verdict-badge verdict-ELIGIBLE">MATCHED IN VAULT</span>
-            <div class="mono mt-2">
-              <div><strong>SHA-256:</strong> ${data.file_sha256}</div>
-              <div><strong>Case ID:</strong> ${data.case_id} (seq #${data.seq})</div>
-              <div><strong>S3 Key:</strong> ${data.s3_key}</div>
-              <div><strong>S3 Version ID:</strong> ${data.version_id || "—"}</div>
-              <div><strong>Chain Entry Hash:</strong> ${data.entry_hash}</div>
-              <div><strong>S3 Recorded At (UTC):</strong> ${data.recorded_at}</div>
-            </div>`
-          );
-        } else {
-          setResultBox(
-            "error",
-            `
-            <span class="verdict-badge verdict-OUT_OF_SCOPE">MISMATCH / NOT FOUND</span>
-            <div class="mono mt-2">
-              No evidence entry in the vault matches SHA-256: ${data.file_sha256}
-            </div>`
-          );
-        }
-      } catch (err) {
-        setResultBox("error", `<span class="verdict-badge verdict-OUT_OF_SCOPE">ERROR</span> <span class="mono">${err.message}</span>`);
-      } finally {
-        btnEl.disabled = false;
-        btnEl.textContent = "Verify Hash";
-      }
-    }
-
-    fileEl.addEventListener("change", async () => {
-      const f = fileEl.files[0];
-      if (!f) return;
-      hashEl.value = await sha256Hex(f);
-      await runVerify();
-    });
-
-    hashEl.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        runVerify();
-      }
-    });
-
-    btnEl.addEventListener("click", runVerify);
-  </script>
-</body>
-</html>

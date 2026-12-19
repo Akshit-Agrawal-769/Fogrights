@@ -732,6 +732,46 @@ details.endpoint-config summary {
 
 .hidden { display: none; }
 
+.flex-row-gap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.flex-row-gap > input {
+  flex: 1 1 260px;
+}
+
+.checkbox-align {
+  align-self: end;
+  min-block-size: 40px;
+}
+
+.rules-meta {
+  margin-block-start: 0.45rem;
+  font-size: 0.72rem;
+}
+
+.entitlement-caution {
+  margin-block-start: 0.15rem;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.pill-broken {
+  background: var(--rose-bg);
+  color: var(--rose);
+  border: 1px solid var(--rose-border);
+}
+
+.copy-inline {
+  margin-block-start: 0.45rem;
+}
+
+.packet-status {
+  margin-block-start: 0.4rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
   [role="tabpanel"]:not([hidden]) {
     animation: none;
