@@ -42,7 +42,8 @@ Rules:
   "ticket_price_inr": 5500,           # int, includes taxes (downgrading, 3.5)
 
   # downgrading (3.5)
-  "distance_km": None                 # int | None, for international downgrades
+  "distance_km": None,                 # int | None, for international downgrades
+  "involuntary_downgrade": False     # bool, True if the passenger was moved to a lower class against their will
 }
 ```
 
