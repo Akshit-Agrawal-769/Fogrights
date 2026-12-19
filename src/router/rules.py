@@ -37,6 +37,8 @@ def evaluate(facts: dict) -> dict:
         _evaluate_delay(facts, entitlements, exemptions_applied, warnings)
     if facts["disruption_type"] == "cancellation":
         _evaluate_cancellation(facts, entitlements, exemptions_applied, warnings)
+    if facts["disruption_type"] == "denied_boarding":
+        _evaluate_denied_boarding(facts, entitlements, exemptions_applied, warnings)
 
     return {
         "eligible": bool(entitlements),
@@ -286,3 +288,90 @@ def _evaluate_cancellation(facts, entitlements, exemptions_applied, warnings):
                 "explanation": "Meals and refreshments while waiting for the alternate flight.",
             }
         )
+
+def _evaluate_denied_boarding(facts, entitlements, exemptions_applied, warnings):
+    # No extraordinary-circumstances exemption here: CAR 1.4, 1.5 and 3.3.4/3.4.4
+    # cover cancellations and delays only. Weather does NOT waive denied boarding.
+
+    # B1: volunteer, no fixed amount (3.2.1)
+    if facts.get("voluntary", False):
+        entitlements.append(
+            {
+                "type": "compensation",
+                "amount_inr": None,
+                "clause_ref": "CAR 3.2.1",
+                "explanation": "Passenger volunteered. Benefits are whatever the airline offered; the CAR sets no fixed amount.",
+            }
+        )
+        return
+
+    basic = _require_int_for(facts, "basic_fare_inr", "denied boarding")
+    fuel = _require_int_for(facts, "fuel_charge_inr", "denied boarding")
+    base = basic + fuel
+    offered = facts.get("alternate_offered", False)
+    alt_delay = facts.get("alternate_delay_minutes")
+
+    if offered:
+        if alt_delay is None or alt_delay < 0:
+            raise ValueError("alternate_delay_minutes (>= 0) is required when alternate_offered is true")
+        if alt_delay <= 60:
+            # B2: within 1 hour, no compensation (3.2.2)
+            exemptions_applied.append(
+                {
+                    "reason": "alternate_within_one_hour",
+                    "clause_ref": "CAR 3.2.2",
+                    "explanation": "Alternate flight departs within one hour of the original, so no compensation is payable.",
+                }
+            )
+            return
+        if alt_delay <= 1440:
+            pct, cap, sub = 2, 10000, "3.2.2(a)"
+        else:
+            pct, cap, sub = 4, 20000, "3.2.2(b)"
+        amount = min(base * pct, cap)
+        entitlements.append(
+            {
+                "type": "compensation",
+                "amount_inr": int(amount),
+                "clause_ref": "CAR " + sub,
+                "explanation": (
+                    str(pct * 100) + "% of basic fare plus fuel charge (INR " + str(base)
+                    + "), capped at INR " + str(cap) + "."
+                ),
+            }
+        )
+    else:
+        # B5: passenger does not take an alternate: full refund + 400%, max 20,000
+        amount = min(base * 4, 20000)
+        entitlements.append(
+            {
+                "type": "refund",
+                "amount_inr": None,
+                "clause_ref": "CAR 3.2.2(c)",
+                "explanation": "Full ticket refund because no alternate flight was taken.",
+            }
+        )
+        entitlements.append(
+            {
+                "type": "compensation",
+                "amount_inr": int(amount),
+                "clause_ref": "CAR 3.2.2(c)",
+                "explanation": "400% of basic fare plus fuel charge (INR " + str(base) + "), capped at INR 20000.",
+            }
+        )
+
+    # B6: connecting flights (3.2.3)
+    arrival = facts.get("final_arrival_delay_minutes")
+    if arrival is not None and arrival >= 180:
+        warnings.append(
+            "Connecting flight: arrival at the final destination was 3+ hours late, so the first-leg airline pays under CAR 3.2.3."
+        )
+
+
+def _require_int_for(facts, name, context):
+    value = facts.get(name)
+    if value is None:
+        raise ValueError(name + " is required for " + context)
+    if value < 0:
+        raise ValueError(name + " must be >= 0")
+    return value

@@ -174,3 +174,61 @@ def test_cancel_no_contact_info_no_compensation():
 def test_cancel_decimal_inputs():
     from decimal import Decimal
     assert _comp(_cancel(basic_fare_inr=Decimal("4000"), fuel_charge_inr=Decimal("500"))) == 4500
+
+def _deny(**extra):
+    facts = {
+        "disruption_type": "denied_boarding",
+        "cause": "airline_control",
+        "basic_fare_inr": 4000,
+        "fuel_charge_inr": 500,
+        "alternate_offered": True,
+        "alternate_delay_minutes": 180,
+    }
+    facts.update(extra)
+    return evaluate(facts)
+
+
+def test_denied_within_1h_no_compensation():
+    r = _deny(alternate_delay_minutes=60)
+    assert _comp(r) is None
+    assert r["exemptions_applied"][0]["clause_ref"] == "CAR 3.2.2"
+
+
+def test_denied_just_over_1h_pays_200_percent():
+    assert _comp(_deny(alternate_delay_minutes=61)) == 9000
+
+
+def test_denied_200_percent_capped_at_10000():
+    assert _comp(_deny(basic_fare_inr=9000, alternate_delay_minutes=120)) == 10000
+
+
+def test_denied_exactly_24h_is_200_percent():
+    assert _comp(_deny(alternate_delay_minutes=1440)) == 9000
+
+
+def test_denied_over_24h_pays_400_percent():
+    assert _comp(_deny(alternate_delay_minutes=1441)) == 18000
+
+
+def test_denied_400_percent_capped_at_20000():
+    assert _comp(_deny(basic_fare_inr=9000, alternate_delay_minutes=2000)) == 20000
+
+
+def test_denied_no_alternate_refund_plus_400():
+    r = _deny(alternate_offered=False, alternate_delay_minutes=None)
+    assert "refund" in [e["type"] for e in r["entitlements"]]
+    assert _comp(r) == 18000
+
+
+def test_denied_weather_does_not_exempt():
+    assert _comp(_deny(cause="weather")) == 9000
+
+
+def test_denied_volunteer_no_fixed_amount():
+    r = _deny(voluntary=True)
+    assert r["entitlements"][0]["amount_inr"] is None
+
+
+def test_denied_missing_fare_raises():
+    with pytest.raises(ValueError):
+        evaluate({"disruption_type": "denied_boarding", "cause": "airline_control"})
