@@ -545,6 +545,8 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 .verdict-EXEMPTION_POSSIBLE { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
 .verdict-DISPUTED_CHECK_MANUALLY { background: var(--orange-bg); color: var(--orange); border: 1px solid var(--orange-border); }
 .verdict-OUT_OF_SCOPE { background: var(--rose-bg); color: var(--rose); border: 1px solid var(--rose-border); }
+.verdict-INSUFFICIENT_INFO { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+.verdict-NO_ENTITLEMENT_YET { background: var(--cerulean-bg); color: var(--cerulean); border: 1px solid var(--cerulean-border); }
 
 .mono {
   font-family: var(--mono);

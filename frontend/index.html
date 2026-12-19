@@ -86,6 +86,10 @@
               <div class="scenario-route">BOM → DEL · QP-1120</div>
               <div class="scenario-title">Azure Outage</div>
             </button>
+            <button type="button" class="scenario-card" data-scenario="vague_notice" aria-pressed="false">
+              <div class="scenario-route">DEL → BOM · SG-8169</div>
+              <div class="scenario-title">Vague "Operational Reasons"</div>
+            </button>
             <button type="button" class="scenario-card" data-scenario="foreign_carrier" aria-pressed="false">
               <div class="scenario-route">DEL → FRA · LH-761</div>
               <div class="scenario-title">Foreign Carrier</div>
@@ -149,6 +153,7 @@
                   <option value="extraordinary">Extraordinary (Fog/ATC)</option>
                   <option value="operational">Operational</option>
                   <option value="ambiguous_third_party">3rd-Party Outage</option>
+                  <option value="unspecified">No / generic reason ("operational reasons")</option>
                 </select>
               </div>
               <div class="field">
@@ -166,7 +171,8 @@
               <div class="field">
                 <label for="paymentMode">Payment</label>
                 <select id="paymentMode" name="payment_mode">
-                  <option value="credit_card">Card / UPI</option>
+                  <option value="credit_card">Credit card</option>
+                  <option value="other">Debit card / UPI / net banking</option>
                   <option value="cash">Cash</option>
                   <option value="agent">Agent / OTA</option>
                 </select>
@@ -177,6 +183,13 @@
               <label class="checkbox-row"><input id="checkedInOnTime" type="checkbox" checked /> Checked in on time</label>
               <label class="checkbox-row"><input id="contactDetailsProvided" type="checkbox" checked /> Contact details given</label>
               <label class="checkbox-row"><input id="alternateRefused" type="checkbox" /> Refused alternate</label>
+              <label class="checkbox-row">Alternate flight offered
+                <select id="alternateOffered" name="alternate_offered">
+                  <option value="">Unknown</option>
+                  <option value="yes">Yes</option>
+                  <option value="no">No</option>
+                </select>
+              </label>
             </div>
 
             <div class="actions-row">

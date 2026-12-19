@@ -43,6 +43,19 @@ def _parse_body(event: dict) -> tuple[dict | None, str | None]:
     return parsed, None
 
 
+def _run_evaluate(body: dict, stored_flight: dict | None = None) -> dict:
+    from engine.rules import evaluate_case
+
+    flight = body.get("flight") if isinstance(body.get("flight"), dict) else (stored_flight or {})
+    case_doc = {
+        "flight": flight,
+        "events": body.get("events") if isinstance(body.get("events"), list) else [],
+        "evidence_types": body.get("evidence_types") if isinstance(body.get("evidence_types"), list) else [],
+    }
+    as_of = body.get("as_of") if isinstance(body.get("as_of"), str) else None
+    return evaluate_case(case_doc, as_of=as_of)
+
+
 def lambda_handler(event, context):
     http = event.get("requestContext", {}).get("http", {})
     method = http.get("method", "GET").upper()
@@ -57,6 +70,13 @@ def lambda_handler(event, context):
             return _respond(400, {"error": err})
         result = cases.create_case(body)
         return _respond(201, result)
+
+    if method == "POST" and path == "/evaluate":
+        # Stateless and public: pure function of the request body, nothing is stored.
+        body, err = _parse_body(event)
+        if err:
+            return _respond(400, {"error": err})
+        return _respond(200, _run_evaluate(body))
 
     if method == "POST" and path == "/verify":
         body, err = _parse_body(event)
@@ -127,13 +147,6 @@ def lambda_handler(event, context):
         if err:
             return _respond(400, {"error": err})
 
-        from engine.rules import evaluate_case
-
-        case_doc = {
-            "flight": body.get("flight") if isinstance(body.get("flight"), dict) else item.get("flight", {}),
-            "events": body.get("events") if isinstance(body.get("events"), list) else [],
-            "evidence_types": body.get("evidence_types") if isinstance(body.get("evidence_types"), list) else [],
-        }
-        return _respond(200, evaluate_case(case_doc, as_of=body.get("as_of")))
+        return _respond(200, _run_evaluate(body, item.get("flight", {})))
 
     return _respond(404, {"error": f"No route for {method} {path}"})
