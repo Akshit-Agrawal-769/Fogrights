@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FogRights — Tamper-Evident Disruption Vault &amp; DGCA Rights Engine</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">FR</div>
+        <div>
+          <h1>FogRights</h1>
+        </div>
+      </div>
+      <div class="header-right">
+        <span class="status-pill" id="caseBadge" role="status">
+          <span class="dot-live" aria-hidden="true"></span>
+          <span>AWS Vault · Local Draft</span>
+        </span>
+        <a class="btn" href="verify.html">Public Hash Verify</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- SKY HERO -->
+    <section class="sky-hero" aria-label="Introduction">
+      <div>
+        <h2>Flight Disruption Vault &amp; DGCA Rights Check</h2>
+      </div>
+    </section>
+
+    <!-- KPI BENTO STRIP -->
+    <section class="kpi-grid" aria-label="Case Summary">
+      <div class="kpi-card">
+        <div class="kpi-label">Flight</div>
+        <div class="kpi-value" id="kpiRoute">DEL → BOM</div>
+        <div class="kpi-sub" id="kpiAirline">IndiGo · 6E-2041</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Disruption</div>
+        <div class="kpi-value" id="kpiDisruption">7h 15m Delay</div>
+        <div class="kpi-sub" id="kpiCause">extraordinary</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Verdict</div>
+        <div class="kpi-value" id="kpiVerdict">EXEMPTION_POSSIBLE</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Vault Chain</div>
+        <div class="kpi-value" id="kpiChain">0 Entries</div>
+        <div class="kpi-sub" id="kpiHead">GENESIS</div>
+      </div>
+    </section>
+
+    <div class="workspace-grid">
+      <!-- LEFT PANEL: TABBED 3-STAGE WORKFLOW -->
+      <section class="card" aria-label="Case Workflow">
+        <div class="step-tabs" role="tablist" aria-label="Workflow steps">
+          <button type="button" class="step-tab" role="tab" id="tab-case" aria-selected="true" aria-controls="panel-case">
+            <span class="step-num">1</span> Flight &amp; Cause
+          </button>
+          <button type="button" class="step-tab" role="tab" id="tab-vault" aria-selected="false" aria-controls="panel-vault">
+            <span class="step-num">2</span> S3 Evidence Vault
+          </button>
+          <button type="button" class="step-tab" role="tab" id="tab-packet" aria-selected="false" aria-controls="panel-packet">
+            <span class="step-num">3</span> Grievance Packet
+          </button>
+        </div>
+
+        <!-- PANEL 1: FLIGHT & CAUSE -->
+        <div id="panel-case" role="tabpanel" aria-labelledby="tab-case">
+          <div class="scenario-grid" role="group" aria-label="Preloaded demo scenarios">
+            <button type="button" class="scenario-card" data-scenario="fog_delay" aria-pressed="true">
+              <div class="scenario-route">DEL → BOM · 6E-2041</div>
+              <div class="scenario-title">Fog Delay (&gt;6h)</div>
+            </button>
+            <button type="button" class="scenario-card" data-scenario="op_cancel" aria-pressed="false">
+              <div class="scenario-route">DEL → BLR · AI-805</div>
+              <div class="scenario-title">Operational Cancel</div>
+            </button>
+            <button type="button" class="scenario-card" data-scenario="azure_outage" aria-pressed="false">
+              <div class="scenario-route">BOM → DEL · QP-1120</div>
+              <div class="scenario-title">Azure Outage</div>
+            </button>
+            <button type="button" class="scenario-card" data-scenario="vague_notice" aria-pressed="false">
+              <div class="scenario-route">DEL → BOM · SG-8169</div>
+              <div class="scenario-title">Vague "Operational Reasons"</div>
+            </button>
+            <button type="button" class="scenario-card" data-scenario="foreign_carrier" aria-pressed="false">
+              <div class="scenario-route">DEL → FRA · LH-761</div>
+              <div class="scenario-title">Foreign Carrier</div>
+            </button>
+          </div>
+
+          <form id="caseForm">
+            <div class="grid-3">
+              <div class="field">
+                <label for="airline">Airline</label>
+                <input id="airline" name="airline" required value="IndiGo" />
+              </div>
+              <div class="field">
+                <label for="flightNumber">Flight</label>
+                <input id="flightNumber" name="flight_number" required value="6E-2041" spellcheck="false" />
+              </div>
+              <div class="field">
+                <label for="carrierType">Carrier</label>
+                <select id="carrierType" name="carrier_type">
+                  <option value="indian">Indian (DGCA)</option>
+                  <option value="foreign">Foreign</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="origin">Origin</label>
+                <input id="origin" name="origin" value="DEL" maxlength="4" />
+              </div>
+              <div class="field">
+                <label for="destination">Destination</label>
+                <input id="destination" name="destination" value="BOM" maxlength="4" />
+              </div>
+              <div class="field">
+                <label for="blockTimeMinutes">Block (min)</label>
+                <input id="blockTimeMinutes" name="block_time_minutes" type="number" min="15" value="130" />
+              </div>
+              <div class="field">
+                <label for="disruptionType">Disruption</label>
+                <select id="disruptionType" name="disruption_type">
+                  <option value="delay">Delay</option>
+                  <option value="cancellation">Cancellation</option>
+                  <option value="denied_boarding">Denied Boarding</option>
+                  <option value="downgrade">Downgrade</option>
+                  <option value="connecting_leg">Connecting Leg</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="scheduledDeparture">Scheduled</label>
+                <input id="scheduledDeparture" name="scheduled_departure" type="datetime-local" required />
+              </div>
+              <div class="field">
+                <label for="revisedDeparture">Revised (Delay)</label>
+                <input id="revisedDeparture" name="revised_departure" type="datetime-local" />
+              </div>
+              <div class="field">
+                <label for="cancellationNoticedAt">Cancel Notice</label>
+                <input id="cancellationNoticedAt" name="cancellation_noticed_at" type="datetime-local" />
+              </div>
+              <div class="field">
+                <label for="causeCategory">Cause</label>
+                <select id="causeCategory" name="cause_category">
+                  <option value="extraordinary">Extraordinary (Fog/ATC)</option>
+                  <option value="operational">Operational</option>
+                  <option value="ambiguous_third_party">3rd-Party Outage</option>
+                  <option value="unspecified">No / generic reason ("operational reasons")</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="statedCause">Stated Reason</label>
+                <input id="statedCause" name="stated_cause" value="Dense fog at Delhi IGI (CAT IIIB low visibility)" />
+              </div>
+              <div class="field">
+                <label for="basicFare">Basic Fare (₹)</label>
+                <input id="basicFare" name="basic_fare_inr" type="number" min="0" value="4200" />
+              </div>
+              <div class="field">
+                <label for="fuelSurcharge">Fuel Surcharge (₹)</label>
+                <input id="fuelSurcharge" name="fuel_surcharge_inr" type="number" min="0" value="800" />
+              </div>
+              <div class="field">
+                <label for="paymentMode">Payment</label>
+                <select id="paymentMode" name="payment_mode">
+                  <option value="credit_card">Credit card</option>
+                  <option value="other">Debit card / UPI / net banking</option>
+                  <option value="cash">Cash</option>
+                  <option value="agent">Agent / OTA</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-3 checks-grid">
+              <label class="checkbox-row"><input id="checkedInOnTime" type="checkbox" checked /> Checked in on time</label>
+              <label class="checkbox-row"><input id="contactDetailsProvided" type="checkbox" checked /> Contact details given</label>
+              <label class="checkbox-row"><input id="alternateRefused" type="checkbox" /> Refused alternate</label>
+              <label class="checkbox-row">Alternate flight offered
+                <select id="alternateOffered" name="alternate_offered">
+                  <option value="">Unknown</option>
+                  <option value="yes">Yes</option>
+                  <option value="no">No</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="actions-row">
+              <button type="submit" class="btn btn-primary">Save Case to AWS</button>
+              <button type="button" id="evalOnlyBtn" class="btn">Evaluate</button>
+              <button type="button" class="btn push-end" data-next-tab="tab-vault">Evidence Vault →</button>
+            </div>
+          </form>
+
+          <div id="capabilityBox" class="notice-box hidden" role="status"></div>
+        </div>
+
+        <!-- PANEL 2: S3 EVIDENCE VAULT -->
+        <div id="panel-vault" role="tabpanel" aria-labelledby="tab-vault" hidden>
+          <div class="dropzone">
+            <div class="grid-3">
+              <div class="field">
+                <label for="evidenceType">Evidence Type</label>
+                <select id="evidenceType">
+                  <option value="boarding_pass">Boarding Pass / E-Ticket</option>
+                  <option value="delay_notice">Delay SMS / Email Screenshot</option>
+                  <option value="cancellation_notice">Cancellation Notice</option>
+                  <option value="departure_board">Departure Board Photo</option>
+                  <option value="receipt">Meal / Hotel / Fare Receipt</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="evidenceFile">File (PNG, JPG, WEBP, PDF, TXT — max 5 MB)</label>
+                <input id="evidenceFile" type="file" accept=".png,.jpg,.jpeg,.webp,.pdf,.txt" />
+              </div>
+              <div class="actions-row actions-end">
+                <button type="button" id="uploadBtn" class="btn btn-primary">Upload to S3</button>
+                <button type="button" id="refreshManifestBtn" class="btn">Refresh</button>
+              </div>
+            </div>
+          </div>
+          <div id="uploadStatus" class="mono status-line mt-2" role="status"></div>
+
+          <div id="manifestBox" class="mt-3">
+            <div id="chainSummary" class="mono muted-copy">Create a case in Step 1, then upload evidence to build the SHA-256 hash chain.</div>
+            <div id="manifestTableWrap" class="table-wrapper hidden" tabindex="0" role="region" aria-label="S3 Evidence Hash Chain">
+              <table id="manifestTable">
+                <thead>
+                  <tr>
+                    <th>Seq</th>
+                    <th>S3 Key &amp; Version</th>
+                    <th>File SHA-256</th>
+                    <th>Entry Hash</th>
+                    <th>S3 Recorded At</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="actions-row mt-4">
+            <button type="button" class="btn push-end" data-next-tab="tab-packet">Next: Grievance Packet →</button>
+          </div>
+        </div>
+
+        <!-- PANEL 3: GRIEVANCE PACKET -->
+        <div id="panel-packet" role="tabpanel" aria-labelledby="tab-packet" hidden>
+          <div class="actions-row mb-3">
+            <button type="button" id="generatePacketBtn" class="btn btn-sky">Generate Grievance Packet</button>
+            <button type="button" id="downloadPacketBtn" class="btn">Download .txt</button>
+            <button type="button" id="copyPacketBtn" class="btn">Copy</button>
+          </div>
+          <label for="packetOutput" class="label-block">Draft for Airline Nodal Officer, Appellate Authority &amp; AirSewa</label>
+          <textarea id="packetOutput" class="mono" placeholder="Click 'Generate Grievance Packet' to compile case summary, timeline, SHA-256 evidence hashes, and cited DGCA clauses..."></textarea>
+        </div>
+      </section>
+
+      <!-- RIGHT RAIL: LIVE VERDICT & CHRONOLOGICAL TIMELINE -->
+      <aside class="sticky-rail" aria-label="Live Evaluation and Timeline">
+        <section class="card" aria-labelledby="verdict-heading">
+          <div class="verdict-header">
+            <h2 id="verdict-heading">Verdict</h2>
+            <span id="verdictBadge" class="verdict-badge hidden" role="status"></span>
+          </div>
+          <p id="verdictSummary" class="verdict-summary"></p>
+          <div id="rulesMeta" class="hidden"></div>
+
+          <div class="rail-section">
+            <h3>Entitlements</h3>
+            <ul id="entitlementsList" class="list-clean"></ul>
+          </div>
+
+          <div class="rail-section">
+            <h3>Missing Proof</h3>
+            <ul id="missingList" class="list-clean"></ul>
+          </div>
+
+          <div id="clausesTableWrap" class="table-wrapper hidden" tabindex="0" role="region" aria-label="Cited DGCA Clauses">
+            <table id="clausesTable">
+              <thead>
+                <tr>
+                  <th>Clause</th>
+                  <th>Conclusion &amp; Fact</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="timeline-heading">
+          <h2 id="timeline-heading">Timeline</h2>
+          <div id="timelineContainer" class="timeline-box"></div>
+        </section>
+      </aside>
+    </div>
+
+    <footer class="footer-bar">
+      <div>Not legal advice · S3 Object Lock proves integrity since upload · Synthetic data only.</div>
+      <details class="endpoint-config">
+        <summary>AWS Endpoint Config</summary>
+        <div class="field mt-2 endpoint-field">
+          <label for="apiBase">Router Function URL</label>
+          <input id="apiBase" type="url" value="https://m2nqyvkx4kir2eiqrvkqrwtnki0nnhub.lambda-url.ap-southeast-2.on.aws" spellcheck="false" />
+        </div>
+      </details>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
