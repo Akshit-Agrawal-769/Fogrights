@@ -14,8 +14,8 @@ def _table():
 
 def _compute_entry_hash(item: dict) -> str:
     payload = (
-        f"{item['prev_hash']}|{item['seq']}|{item['s3_key']}|"
-        f"{item['version_id']}|{item['file_sha256']}|{item['recorded_at']}"
+        f"{item.get('prev_hash', '')}|{item['seq']}|{item['s3_key']}|"
+        f"{item.get('version_id') or ''}|{item['file_sha256']}|{item['recorded_at']}"
     )
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
@@ -69,10 +69,17 @@ def verify_file_hash(file_sha256: str) -> dict:
     if len(target) != 64 or any(c not in "0123456789abcdef" for c in target):
         return {"valid_format": False, "matched": False, "error": "file_sha256 must be a 64-char hex string"}
 
-    resp = _table().scan(
-        FilterExpression=Key("seq").gt(0) & Attr("file_sha256").eq(target),
-    )
-    matches = resp.get("Items", [])
+    table = _table()
+    kwargs = {"FilterExpression": Key("seq").gt(0) & Attr("file_sha256").eq(target)}
+    matches = []
+
+    while True:
+        resp = table.scan(**kwargs)
+        matches.extend(resp.get("Items", []))
+        if matches or "LastEvaluatedKey" not in resp:
+            break
+        kwargs["ExclusiveStartKey"] = resp["LastEvaluatedKey"]
+
     if not matches:
         return {"valid_format": True, "matched": False}
 

@@ -114,4 +114,26 @@ def lambda_handler(event, context):
 
         return _respond(200, manifest.build_manifest(case_id))
 
+    # POST /cases/{case_id}/evaluate
+    if method == "POST" and len(parts) == 3 and parts[0] == "cases" and parts[2] == "evaluate":
+        case_id = parts[1]
+        item = cases.get_case(case_id)
+        if not item:
+            return _respond(404, {"error": "case not found"})
+        if not cases.verify_token(event, item):
+            return _respond(401, {"error": "invalid or missing token"})
+
+        body, err = _parse_body(event)
+        if err:
+            return _respond(400, {"error": err})
+
+        from engine.rules import evaluate_case
+
+        case_doc = {
+            "flight": body.get("flight") if isinstance(body.get("flight"), dict) else item.get("flight", {}),
+            "events": body.get("events") if isinstance(body.get("events"), list) else [],
+            "evidence_types": body.get("evidence_types") if isinstance(body.get("evidence_types"), list) else [],
+        }
+        return _respond(200, evaluate_case(case_doc, as_of=body.get("as_of")))
+
     return _respond(404, {"error": f"No route for {method} {path}"})

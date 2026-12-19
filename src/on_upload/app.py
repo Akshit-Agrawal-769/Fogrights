@@ -54,16 +54,20 @@ def _record_evidence(case_id: str, key: str, version_id: str, file_hash: str, si
         )
         items = resp.get("Items", [])
 
-        # Idempotency: S3 can deliver duplicate notifications for the same version.
         for item in items:
-            if item.get("seq", 0) > 0 and item.get("s3_key") == key and item.get("version_id") == version_id:
+            if (
+                int(item.get("seq", 0)) > 0
+                and item.get("s3_key") == key
+                and (item.get("version_id") or "") == version_id
+            ):
                 print(f"already recorded {key} ({version_id}), skipping")
                 return
 
-        if items and items[0].get("seq", 0) > 0:
-            head = items[0]
+        chain_items = [it for it in items if int(it.get("seq", 0)) > 0]
+        if chain_items:
+            head = chain_items[0]
             next_seq = int(head["seq"]) + 1
-            prev_hash = head["entry_hash"]
+            prev_hash = head.get("entry_hash") or GENESIS_HASH
         else:
             next_seq = 1
             prev_hash = GENESIS_HASH
@@ -89,7 +93,8 @@ def _record_evidence(case_id: str, key: str, version_id: str, file_hash: str, si
             print(f"recorded case={case_id} seq={next_seq} sha256={file_hash[:12]}")
             return
         except ClientError as exc:
-            if exc.response["Error"]["Code"] == "ConditionalCheckFailedException":
+            code = exc.response.get("Error", {}).get("Code", "")
+            if code == "ConditionalCheckFailedException":
                 print(f"seq {next_seq} race on {case_id}, retry {attempt + 1}")
                 continue
             raise
@@ -101,7 +106,7 @@ def lambda_handler(event, context):
     for record in event.get("Records", []):
         bucket = record["s3"]["bucket"]["name"]
         key = unquote_plus(record["s3"]["object"]["key"])
-        version_id = record["s3"]["object"].get("versionId", "")
+        version_id = record["s3"]["object"].get("versionId") or ""
 
         parts = key.split("/")
         if len(parts) < 3 or parts[0] != "evidence":
