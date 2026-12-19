@@ -65,3 +65,7 @@ def test_packet_without_evidence():
 def test_packet_not_legal_advice_line():
     f = _facts()
     assert "not legal advice" in build_packet(f, evaluate(f), MANIFEST)
+
+def test_packet_route_keeps_airport_codes_intact():
+    f = _facts(origin="TOK", destination="BOM")
+    assert "TOK to BOM" in build_packet(f, evaluate(f), MANIFEST)

@@ -24,7 +24,8 @@ def build_packet(facts: dict, result: dict, manifest: dict, case_id: str = "") -
     # 1. What happened
     out.append("## 1. Flight and disruption\n\n")
     out.append(_line("Type of disruption", str(facts.get("disruption_type", "")).replace("_", " ")))
-    out.append(_line("Route", (str(facts.get("origin", "")) + " to " + str(facts.get("destination", ""))).strip(" to")))
+    origin, dest = facts.get("origin"), facts.get("destination")
+    out.append(_line("Route", (str(origin) + " to " + str(dest)) if origin and dest else None))
     out.append(_line("Scheduled departure", facts.get("scheduled_departure")))
     out.append(_line("Delay (minutes)", facts.get("delay_minutes")))
     out.append(_line("Cause reported", str(facts.get("cause", "")).replace("_", " ")))
