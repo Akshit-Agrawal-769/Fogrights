@@ -3,6 +3,7 @@
     "airline": "Akasa Air",
     "flight_number": "QP-1120",
     "carrier_type": "indian",
+    "is_domestic": true,
     "origin": "BOM",
     "destination": "DEL",
     "disruption_type": "delay",
@@ -18,5 +19,8 @@
     "contact_details_provided": true,
     "alternate_refused": false
   },
-  "evidence_types": ["boarding_pass", "delay_notice"]
+  "evidence_types": [
+    "boarding_pass",
+    "delay_notice"
+  ]
 }

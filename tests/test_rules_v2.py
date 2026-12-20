@@ -5,6 +5,7 @@ import copy
 from engine.rules import (
     VERDICT_CONDITIONALLY_ELIGIBLE,
     VERDICT_DISPUTED,
+    VERDICT_ELIGIBLE,
     VERDICT_INSUFFICIENT_INFO,
     VERDICT_NO_ENTITLEMENT_YET,
     VERDICT_OUT_OF_SCOPE,
@@ -18,6 +19,7 @@ def _delay(**over):
     flight = {
         "airline": "IndiGo",
         "carrier_type": "indian",
+        "is_domestic": True,
         "disruption_type": "delay",
         "scheduled_departure": "2026-12-18T10:00",
         "revised_departure": "2026-12-18T13:00",
@@ -146,27 +148,40 @@ def test_below_threshold_delay_is_not_conditionally_eligible():
 
 
 # ---- cancellation conditions ------------------------------------------------
-def test_mid_notice_tier_unknown_alternate_does_not_assume_compensation():
-    res = evaluate_case(_cancel())  # 48h notice, alternate_offered not supplied
+def test_mid_notice_tier_is_refund_or_alternate_only_with_an_ambiguity_warning():
+    res = evaluate_case(_cancel())  # 48h notice: CAR 3.3.1 "alternate flight or refund"
     assert not any(e["type"] == "cash_compensation" for e in res["entitlements"])
+    assert any(e["type"] == "refund_or_alternate" for e in res["entitlements"])
+    assert any("unclear" in w for w in res["warnings"])
+    assert res["verdict"] == VERDICT_ELIGIBLE
+
+
+SHORT_NOTICE = "2026-12-20T05:00"  # 4h before the 09:00 departure
+
+
+def test_short_notice_unknown_alternate_gives_compensation_but_flags_the_open_point():
+    res = evaluate_case(_cancel(cancellation_noticed_at=SHORT_NOTICE, checked_in_on_time=True))
+    assert any(e["type"] == "cash_compensation" for e in res["entitlements"])
     assert res["verdict"] == VERDICT_CONDITIONALLY_ELIGIBLE
     assert any("alternate flight" in m["item"].lower() for m in res["missing_evidence"])
 
 
-def test_mid_notice_tier_alternate_not_offered_gives_compensation():
-    res = evaluate_case(_cancel(alternate_offered=False))
+def test_short_notice_alternate_not_offered_gives_compensation():
+    res = evaluate_case(_cancel(cancellation_noticed_at=SHORT_NOTICE, alternate_offered=False, checked_in_on_time=True))
     assert any(e["type"] == "cash_compensation" for e in res["entitlements"])
+    assert res["verdict"] == VERDICT_ELIGIBLE
 
 
-def test_mid_notice_tier_alternate_offered_gives_no_compensation():
-    res = evaluate_case(_cancel(alternate_offered=True))
+def test_short_notice_acceptable_alternate_provided_means_no_compensation():
+    res = evaluate_case(_cancel(cancellation_noticed_at=SHORT_NOTICE, alternate_offered=True, checked_in_on_time=True))
     assert not any(e["type"] == "cash_compensation" for e in res["entitlements"])
 
 
-def test_refused_alternate_is_flagged_not_silently_excluded():
-    res = evaluate_case(_cancel(cancellation_noticed_at="2026-12-20T05:00", alternate_refused=True))
-    comp = [e for e in res["entitlements"] if e["type"] == "cash_compensation"]
-    assert comp and "check it manually" in comp[0]["caution"]
+def test_refused_alternate_keeps_compensation_but_asks_whether_it_was_acceptable():
+    res = evaluate_case(_cancel(cancellation_noticed_at=SHORT_NOTICE, alternate_offered=True,
+                                alternate_refused=True, checked_in_on_time=True))
+    assert any(e["type"] == "cash_compensation" for e in res["entitlements"])
+    assert any("acceptable" in m["item"].lower() for m in res["missing_evidence"])
     assert res["verdict"] == VERDICT_CONDITIONALLY_ELIGIBLE
     assert not any(c["clause"] == "Para 3.3.4" for c in res["clauses"])
 

@@ -43,10 +43,14 @@ def _parse_body(event: dict) -> tuple[dict | None, str | None]:
     return parsed, None
 
 
+def _pick_flight(body: dict, stored_flight: dict | None) -> dict:
+    return body.get("flight") if isinstance(body.get("flight"), dict) else (stored_flight or {})
+
+
 def _run_evaluate(body: dict, stored_flight: dict | None = None) -> dict:
     from engine.rules import evaluate_case
 
-    flight = body.get("flight") if isinstance(body.get("flight"), dict) else (stored_flight or {})
+    flight = _pick_flight(body, stored_flight)
     case_doc = {
         "flight": flight,
         "events": body.get("events") if isinstance(body.get("events"), list) else [],
@@ -54,6 +58,19 @@ def _run_evaluate(body: dict, stored_flight: dict | None = None) -> dict:
     }
     as_of = body.get("as_of") if isinstance(body.get("as_of"), str) else None
     return evaluate_case(case_doc, as_of=as_of)
+
+
+def _run_packet(body: dict, stored_flight: dict | None, manifest_doc: dict, case_id: str = "") -> dict:
+    from router.packet import build_packet
+
+    result = _run_evaluate(body, stored_flight)
+    text = build_packet(_pick_flight(body, stored_flight), result, manifest_doc, case_id=case_id)
+    return {
+        "packet_markdown": text,
+        "verdict": result["verdict"],
+        "chain_valid": manifest_doc.get("chain_valid") if manifest_doc else None,
+        "head_hash": manifest_doc.get("head_hash") if manifest_doc else None,
+    }
 
 
 def lambda_handler(event, context):
@@ -77,6 +94,13 @@ def lambda_handler(event, context):
         if err:
             return _respond(400, {"error": err})
         return _respond(200, _run_evaluate(body))
+
+    if method == "POST" and path == "/packet":
+        # Stateless draft packet: no case, so no evidence chain is included.
+        body, err = _parse_body(event)
+        if err:
+            return _respond(400, {"error": err})
+        return _respond(200, _run_packet(body, None, {}))
 
     if method == "POST" and path == "/verify":
         body, err = _parse_body(event)
@@ -148,5 +172,20 @@ def lambda_handler(event, context):
             return _respond(400, {"error": err})
 
         return _respond(200, _run_evaluate(body, item.get("flight", {})))
+
+    # POST /cases/{case_id}/packet  (server-side: verdict and chain come from the engine and DynamoDB)
+    if method == "POST" and len(parts) == 3 and parts[0] == "cases" and parts[2] == "packet":
+        case_id = parts[1]
+        item = cases.get_case(case_id)
+        if not item:
+            return _respond(404, {"error": "case not found"})
+        if not cases.verify_token(event, item):
+            return _respond(401, {"error": "invalid or missing token"})
+
+        body, err = _parse_body(event)
+        if err:
+            return _respond(400, {"error": err})
+
+        return _respond(200, _run_packet(body, item.get("flight", {}), manifest.build_manifest(case_id), case_id))
 
     return _respond(404, {"error": f"No route for {method} {path}"})

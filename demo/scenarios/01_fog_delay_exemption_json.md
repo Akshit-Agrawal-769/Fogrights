@@ -3,6 +3,7 @@
     "airline": "IndiGo",
     "flight_number": "6E-2041",
     "carrier_type": "indian",
+    "is_domestic": true,
     "origin": "DEL",
     "destination": "BOM",
     "disruption_type": "delay",
@@ -18,5 +19,8 @@
     "contact_details_provided": true,
     "alternate_refused": false
   },
-  "evidence_types": ["boarding_pass", "delay_notice"]
+  "evidence_types": [
+    "boarding_pass",
+    "delay_notice"
+  ]
 }

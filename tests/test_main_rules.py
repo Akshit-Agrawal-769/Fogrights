@@ -13,6 +13,7 @@ def _base_delay_case(**overrides):
         "airline": "IndiGo",
         "flight_number": "6E-2041",
         "carrier_type": "indian",
+        "is_domestic": True,
         "disruption_type": "delay",
         "scheduled_departure": "2026-12-18T10:00:00+05:30",
         "revised_departure": "2026-12-18T12:30:00+05:30",
@@ -132,6 +133,8 @@ def test_operational_cancellation_under_24h_with_cap():
             "basic_fare_inr": 4200,
             "fuel_surcharge_inr": 800,
             "contact_details_provided": True,
+            "checked_in_on_time": True,
+            "alternate_offered": False,
             "cause_category": "operational",
             "stated_cause": "Crew rostering / operational",
             "payment_mode": "credit_card",
@@ -172,7 +175,7 @@ def test_out_of_scope_foreign_carrier_and_denied_boarding():
     assert res_foreign["verdict"] == VERDICT_OUT_OF_SCOPE
     assert "Not modeled in v1." in res_foreign["summary"]
 
-    denied = _base_delay_case(disruption_type="denied_boarding")
+    denied = _base_delay_case(disruption_type="connecting_leg")
     assert evaluate_case(denied)["verdict"] == VERDICT_OUT_OF_SCOPE
 
 

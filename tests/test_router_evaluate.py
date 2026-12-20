@@ -44,7 +44,7 @@ def test_public_evaluate_accepts_float_fares_without_crashing():
     }
     res = _post("/evaluate", {"flight": flight, "evidence_types": ["ticket", "cancellation_notice"]})
     assert res["statusCode"] == 200
-    assert json.loads(res["body"])["computed"]["compensation_cap_inr"] == 5000.75
+    assert json.loads(res["body"])["computed"]["compensation_cap_inr"] == 5000  # whole rupees, rounded down
 
 
 def test_public_evaluate_rejects_non_object_body():
