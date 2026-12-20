@@ -8,7 +8,7 @@ No AI model runs in FogRights. The rules engine (`src/engine/rules.py`) is deter
 ## In building the project
 
 - **Application code (rules engine, router, upload handler, SAM template):** 
-Assisted by Claude sonnet 5.5 and Gemini helum for drafting, the code, infrastructure config, and tests.
+Assisted by Claude sonnet 5.5 and Gemini helium for drafting, the code, infrastructure config, and tests.
 
 - **Frontend & demo assets:**
 Assisted by Claude and Gemini for layout styling and the interactive demo presentation deck.
