@@ -60,9 +60,6 @@
       box-sizing: border-box;
     }
 
-    /* =====================================================================
-       1. CRITICAL SCROLL & LAYOUT ENGINE (FIX EMPTY SCROLLBAR & SCROLL JUMPS)
-       ===================================================================== */
     html, body {
       margin: 0;
       padding: 0;
@@ -97,7 +94,6 @@
       flex-shrink: 0;
     }
 
-    /* Strict hiding — inactive views, steps, and closed modals never take space */
     .hidden, [hidden] {
       display: none !important;
     }
@@ -106,9 +102,6 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* =====================================================================
-       2. HERO ATMOSPHERE (STRICTLY CONTAINED SO IT NEVER EXPANDS SCROLLHEIGHT)
-       ===================================================================== */
     .hero-wrapper {
       position: relative;
       overflow: hidden;
@@ -168,7 +161,6 @@
       100% { transform: translateX(-4%); }
     }
 
-    /* Subtle destination beacon */
     .beacon-pulse {
       transform-origin: center;
       animation: beaconRing 3s ease-out infinite;
@@ -179,7 +171,6 @@
       100% { r: 12; opacity: 0; }
     }
 
-    /* Gentle fade/rise entrance */
     @keyframes panelEnter {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
@@ -188,7 +179,6 @@
       animation: panelEnter 0.24s ease-out both;
     }
 
-    /* Boarding pass notches */
     .bp-notch {
       position: absolute;
       width: 18px;
@@ -203,7 +193,6 @@
     .bp-notch-left { left: -10px; }
     .bp-notch-right { right: -10px; }
 
-    /* Two-column workspace layout */
     .workspace-grid {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
@@ -223,7 +212,6 @@
       }
     }
 
-    /* Accordion chevron */
     details > summary {
       list-style: none;
       cursor: pointer;
@@ -235,7 +223,6 @@
       transform: rotate(180deg);
     }
 
-    /* Toast */
     @keyframes toastRise {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
@@ -253,26 +240,19 @@
 </head>
 <body>
 
-  <!-- Custom SVG Fog-and-Wing Logo Symbol (36x36) -->
   <svg class="hidden" aria-hidden="true">
     <symbol id="fogrights-mark" viewBox="0 0 36 36">
       <rect width="36" height="36" rx="10" fill="#0F172A" />
       <path d="M0 10C0 4.477 4.477 0 10 0H26C31.523 0 36 4.477 36 10V17L0 25V10Z" fill="#1E3A5F" opacity="0.55" />
-      <!-- Layered translucent fog/horizon bands -->
       <path d="M4.5 27.5C8.5 25.8 13.2 28.4 18 26.8C22.8 25.2 27.2 27.8 31.5 26.2" fill="none" stroke="#CBD5E1" stroke-width="1.8" stroke-linecap="round" opacity="0.55" />
       <path d="M5.5 23C9.8 21.4 14 23.8 18.5 22.3C23 20.8 26.8 22.9 30.5 21.4" fill="none" stroke="#BAE6FD" stroke-width="1.9" stroke-linecap="round" opacity="0.85" />
-      <!-- Minimalist swept aircraft wing silhouette -->
       <path d="M10.5 21.2L27.2 9.4C27.9 8.9 28.8 9.4 28.5 10.2C28.4 10.5 28.2 10.8 27.9 11L20.1 18.6L16.6 15.8L10.5 21.2Z" fill="#38BDF8" />
       <path d="M16.6 15.8L28.2 9.7L20.1 18.6L16.6 15.8Z" fill="#F8FAFC" />
     </symbol>
   </svg>
 
-  <!-- =================================================================
-       STICKY NAVIGATION BAR (Single clean bar, ~68px)
-       ================================================================= -->
   <header class="site-header sticky top-0 z-30 h-[68px] bg-white/95 backdrop-blur-md border-b border-[#E2E8F0]">
     <div class="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4">
-      <!-- Brand Home Trigger -->
       <button type="button" id="nav-brand-btn" class="flex items-center gap-3 text-left focus:outline-none group">
         <svg class="w-9 h-9 shrink-0 transition-transform group-hover:scale-105" aria-hidden="true">
           <use href="#fogrights-mark" />
@@ -283,7 +263,6 @@
         </div>
       </button>
 
-      <!-- Minimal Nav -->
       <nav class="flex items-center gap-2 sm:gap-5" aria-label="Primary navigation">
         <button type="button" id="nav-overview-btn" class="hidden sm:inline-block text-sm font-medium text-[#475569] hover:text-[#0F172A] transition-colors">
           Overview
@@ -295,23 +274,14 @@
     </div>
   </header>
 
-  <!-- =================================================================
-       MAIN CONTENT (flex: 1 0 auto; no nested scrollbars)
-       ================================================================= -->
   <main class="site-main">
 
-    <!-- ---------------------------------------------------------------
-         VIEW 1: ANIMATED ONBOARDING / LANDING PAGE
-         --------------------------------------------------------------- -->
     <div id="view-landing" class="panel-enter">
-      <!-- Atmospheric Hero Section -->
       <section class="hero-wrapper border-b border-[#E2E8F0]">
-        <!-- Strictly clipped decorative background layers -->
         <div class="hero-bg-layer" aria-hidden="true">
           <div class="fog-band fog-band-1"></div>
           <div class="fog-band fog-band-2"></div>
           <div class="fog-band fog-band-3"></div>
-          <!-- Graceful curved SVG flight path gliding behind hero -->
           <svg class="absolute inset-0 w-full h-full opacity-55" viewBox="0 0 1440 520" preserveAspectRatio="xMidYMid slice">
             <path id="heroFlightArc" d="M -40 430 Q 640 80 1480 280" fill="none" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="6 9" opacity="0.45" />
             <g>
@@ -323,10 +293,8 @@
           </svg>
         </div>
 
-        <!-- Hero Foreground Content -->
         <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 lg:py-20">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-            <!-- Left Column -->
             <div class="lg:col-span-7 space-y-5">
               <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/90 border border-[#E2E8F0] text-xs font-medium text-[#475569] shadow-sm">
                 <span class="w-1.5 h-1.5 rounded-full bg-[#0B63A5]"></span>
@@ -359,10 +327,8 @@
               </div>
             </div>
 
-            <!-- Right Column: Interactive Boarding Pass Preview -->
             <div class="lg:col-span-5 flex justify-center lg:justify-end">
               <div class="w-full max-w-[400px] bg-white border border-[#E2E8F0] rounded-2xl shadow-xl shadow-slate-900/5 overflow-hidden">
-                <!-- Interactive Tab Switcher -->
                 <div class="bg-[#0F172A] px-2 pt-2 flex items-center gap-1" role="tablist" aria-label="Boarding pass preview tabs">
                   <button type="button" data-bp-tab="pass" role="tab" aria-selected="true"
                     class="bp-tab flex-1 py-2 px-2 rounded-t-lg text-xs font-semibold transition-colors bg-white text-[#0F172A]">
@@ -378,7 +344,6 @@
                   </button>
                 </div>
 
-                <!-- Tab 1: Boarding Pass -->
                 <div id="bp-panel-pass" class="panel-enter p-5 space-y-4">
                   <div class="flex items-center justify-between">
                     <span class="text-xs font-semibold text-[#475569]">IndiGo · <span class="font-mono text-[#0F172A]">6E-2041</span></span>
@@ -425,7 +390,6 @@
                   </div>
                 </div>
 
-                <!-- Tab 2: Your Rights -->
                 <div id="bp-panel-rights" class="hidden panel-enter p-5 space-y-3.5">
                   <div class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857]">
                     Refund or alternate flight eligible
@@ -446,7 +410,6 @@
                   </div>
                 </div>
 
-                <!-- Tab 3: Proof Saved -->
                 <div id="bp-panel-proof" class="hidden panel-enter p-5 space-y-3">
                   <div class="flex items-center justify-between">
                     <span class="text-xs font-semibold text-[#0F172A]">Timestamped proof chain</span>
@@ -467,16 +430,13 @@
                   </div>
                 </div>
 
-                <!-- Perforation Divider -->
                 <div class="relative h-5 flex items-center">
                   <div class="bp-notch bp-notch-left" aria-hidden="true"></div>
                   <div class="w-full border-t border-dashed border-[#E2E8F0] mx-3"></div>
                   <div class="bp-notch bp-notch-right" aria-hidden="true"></div>
                 </div>
 
-                <!-- Barcode & Footer Link -->
                 <div class="px-5 pb-4 pt-1 flex items-center justify-between gap-4">
-                  <!-- Crisp pure-SVG barcode -->
                   <svg class="h-6 w-28 text-[#0F172A] opacity-75 shrink-0" viewBox="0 0 112 24" aria-hidden="true">
                     <rect x="0" y="0" width="2" height="24" fill="currentColor" />
                     <rect x="4" y="0" width="1" height="24" fill="currentColor" />
@@ -511,7 +471,6 @@
         </div>
       </section>
 
-      <!-- Compact How It Works Section -->
       <section id="how-it-works" class="bg-white border-b border-[#E2E8F0] py-14 sm:py-16">
         <div class="max-w-6xl mx-auto px-4 sm:px-6">
           <div class="max-w-xl mb-8">
@@ -549,14 +508,13 @@
         </div>
       </section>
 
-      <!-- Compact Privacy & Rules Strip -->
       <section class="py-12 sm:py-14">
         <div class="max-w-6xl mx-auto px-4 sm:px-6">
           <div class="rounded-2xl bg-white border border-[#E2E8F0] p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div class="space-y-2 max-w-2xl">
-              <h3 class="font-bold text-lg text-[#0F172A]">Your files never leave your browser</h3>
+              <h3 class="font-bold text-lg text-[#0F172A]">Tamper-evident proof vault</h3>
               <p class="text-sm text-[#475569] leading-relaxed">
-                When you add a boarding pass or airline notice, FogRights computes its SHA-256 fingerprint locally inside your browser to prove when it was recorded—nothing is uploaded to a remote server. Guidance is based on Indian DGCA passenger rights rules and gives plain-English next steps.
+                When you add a boarding pass, airline notice, or receipt, FogRights uploads it to a private Object-Locked vault and chains its SHA-256 fingerprint in an append-only record. Verification hashes files directly in your browser and only checks the 64-character fingerprint.
               </p>
             </div>
             <button type="button" data-action="open-workspace" class="px-5 py-3 rounded-xl bg-[#0B63A5] hover:bg-[#084F84] text-white text-sm font-semibold transition-colors whitespace-nowrap shrink-0">
@@ -567,50 +525,28 @@
       </section>
     </div>
 
-    <!-- ---------------------------------------------------------------
-         VIEW 2: CLIENT-READY 3-STEP WORKSPACE
-         --------------------------------------------------------------- -->
     <div id="view-workspace" class="hidden panel-enter">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
-        <!-- Workspace Header Row -->
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
             <h1 class="font-bold text-2xl sm:text-3xl tracking-[-0.02em] text-[#0F172A]">Check Your Flight Rights</h1>
             <p class="text-sm text-[#475569] mt-1">Answer a few quick details below—your entitlements update as you type.</p>
           </div>
 
-          <!-- Discreet Example Popover Trigger -->
           <div class="relative self-start sm:self-auto">
             <div class="flex items-center gap-3">
-              <button type="button" id="example-menu-btn" class="text-xs font-medium text-[#64748B] hover:text-[#0B63A5] underline underline-offset-4 transition-colors">
-                Try an example flight
+              <button type="button" id="copy-case-link-btn" class="hidden text-xs font-medium text-[#0B63A5] hover:underline underline-offset-4 transition-colors">
+                Copy private case link
               </button>
               <button type="button" id="clear-form-btn" class="hidden text-xs font-medium text-[#64748B] hover:text-[#BE123C] transition-colors">
                 Clear form
               </button>
             </div>
-            <div id="example-menu" class="hidden absolute right-0 mt-2 w-56 rounded-xl bg-white border border-[#E2E8F0] shadow-lg p-1.5 z-20">
-              <button type="button" data-sample="fog" class="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-[#0F172A] hover:bg-[#EFF6FC] hover:text-[#0B63A5] transition-colors">
-                Fog Delay &gt; 6h (DEL → BOM)
-              </button>
-              <button type="button" data-sample="cancel" class="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-[#0F172A] hover:bg-[#EFF6FC] hover:text-[#0B63A5] transition-colors">
-                Cancelled Flight (BLR → DEL)
-              </button>
-              <button type="button" data-sample="vague" class="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-[#0F172A] hover:bg-[#EFF6FC] hover:text-[#0B63A5] transition-colors">
-                Vague Airline Reason (HYD → CCU)
-              </button>
-              <button type="button" data-sample="foreign" class="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-[#0F172A] hover:bg-[#EFF6FC] hover:text-[#0B63A5] transition-colors">
-                Foreign Airline (FRA → DEL)
-              </button>
-            </div>
           </div>
         </div>
 
-        <!-- Two-Column Workspace Grid -->
         <div class="workspace-grid">
-          <!-- LEFT COLUMN: 3-Step Card -->
           <div class="bg-white border border-[#E2E8F0] rounded-2xl shadow-sm overflow-hidden">
-            <!-- Horizontal Pill Stepper Tabs inside card top -->
             <div class="border-b border-[#E2E8F0] px-4 sm:px-6 py-3 bg-[#F7F9FC]/60 flex items-center gap-2 overflow-x-auto" role="tablist" aria-label="Claim preparation steps">
               <button type="button" id="step-tab-1" data-go-step="1" role="tab" aria-selected="true" aria-controls="step-1"
                 class="step-tab whitespace-nowrap px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-colors bg-[#0B63A5] text-white">
@@ -626,10 +562,8 @@
               </button>
             </div>
 
-            <!-- STEP 1: FLIGHT DETAILS -->
             <section id="step-1" role="tabpanel" aria-labelledby="step-tab-1" class="panel-enter p-5 sm:p-7">
               <form id="flight-form" class="space-y-6">
-                <!-- Airline & Route -->
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
                     <label for="f-airline" class="block text-sm font-medium text-[#0F172A] mb-1.5">Airline name</label>
@@ -680,7 +614,6 @@
                   </div>
                 </div>
 
-                <!-- Disruption & Times -->
                 <div class="pt-5 border-t border-[#E2E8F0] grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label for="f-disruption" class="block text-sm font-medium text-[#0F172A] mb-1.5">What happened?</label>
@@ -689,6 +622,7 @@
                       <option value="delay">Flight delayed</option>
                       <option value="cancellation">Flight cancelled</option>
                       <option value="denied_boarding">Denied boarding</option>
+                      <option value="downgrade">Cabin downgrade</option>
                     </select>
                   </div>
                   <div>
@@ -726,7 +660,6 @@
                   </div>
                 </div>
 
-                <!-- Fare & Payment -->
                 <div class="pt-5 border-t border-[#E2E8F0] space-y-3">
                   <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
@@ -753,7 +686,6 @@
                   <p class="text-[11px] text-[#64748B]">Used only to estimate cancellation or denied-boarding compensation.</p>
                 </div>
 
-                <!-- Check-in & Alternate Flight -->
                 <div class="pt-5 border-t border-[#E2E8F0] space-y-4">
                   <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
@@ -789,13 +721,12 @@
                   </label>
                 </div>
 
-                <!-- Step 1 Bottom Action Bar -->
                 <div class="pt-5 border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3">
                   <div class="flex items-center gap-3">
                     <button type="button" id="save-draft-btn" class="px-4 py-2.5 rounded-xl border border-[#E2E8F0] bg-white hover:bg-[#F7F9FC] text-sm font-medium text-[#0F172A] transition-colors">
-                      Save Draft Locally
+                      Save Progress
                     </button>
-                    <span id="draft-saved-note" class="text-xs text-[#047857] font-medium hidden">Saved on this device</span>
+                    <span id="draft-saved-note" class="text-xs text-[#047857] font-medium hidden">Saved</span>
                   </div>
                   <button type="button" data-go-step="2" class="px-5 py-2.5 rounded-xl bg-[#0B63A5] hover:bg-[#084F84] text-white text-sm font-semibold transition-colors">
                     Continue to Proof →
@@ -804,16 +735,14 @@
               </form>
             </section>
 
-            <!-- STEP 2: YOUR PROOF -->
             <section id="step-2" role="tabpanel" aria-labelledby="step-tab-2" class="hidden panel-enter p-5 sm:p-7 space-y-6">
               <div>
                 <h2 class="font-bold text-xl text-[#0F172A]">Your Proof</h2>
                 <p class="text-sm text-[#475569] mt-1 leading-relaxed">
-                  Add screenshots or photos of your boarding pass, delay texts, and receipts. FogRights records a tamper-evident fingerprint right inside your browser so your timeline stays verifiable—your files never leave your device.
+                  Add screenshots or photos of your boarding pass, delay texts, and receipts (JPEG, PNG, WebP, PDF, or TXT, up to 5 MB). Files are stored privately with Object Lock retention and linked by SHA-256 hash.
                 </p>
               </div>
 
-              <!-- Upload Area -->
               <div class="space-y-4">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
                   <div>
@@ -852,11 +781,13 @@
                 </div>
               </div>
 
-              <!-- Chained Proof List -->
               <div class="pt-4 border-t border-[#E2E8F0] space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <h3 class="text-sm font-semibold text-[#0F172A]">Saved documents <span id="proof-count" class="font-normal text-[#64748B] tabular-nums">(0)</span></h3>
-                  <div id="proof-export-actions" class="hidden flex items-center gap-2">
+                  <div id="proof-export-actions" class="hidden flex flex-wrap items-center gap-2">
+                    <button type="button" id="refresh-manifest-btn" class="text-xs font-medium text-[#475569] hover:text-[#0F172A]">
+                      Refresh
+                    </button>
                     <button type="button" id="copy-chain-btn" class="text-xs font-medium text-[#0B63A5] hover:underline">
                       Copy Summary Fingerprint
                     </button>
@@ -868,7 +799,6 @@
                 <div id="proof-list" class="space-y-3"></div>
               </div>
 
-              <!-- Step 2 Bottom Navigation -->
               <div class="pt-5 border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3">
                 <button type="button" data-go-step="1" class="px-4 py-2.5 rounded-xl border border-[#E2E8F0] bg-white hover:bg-[#F7F9FC] text-sm font-medium text-[#0F172A] transition-colors">
                   ← Back to Details
@@ -879,14 +809,12 @@
               </div>
             </section>
 
-            <!-- STEP 3: COMPLAINT LETTER -->
             <section id="step-3" role="tabpanel" aria-labelledby="step-tab-3" class="hidden panel-enter p-5 sm:p-7 space-y-5">
               <div>
                 <h2 class="font-bold text-xl text-[#0F172A]">Complaint Letter</h2>
                 <p class="text-sm text-[#475569] mt-1">Ready to send to the airline's Nodal Officer, Appellate Authority, or AirSewa.</p>
               </div>
 
-              <!-- Quiet Metadata Chips -->
               <div class="flex flex-wrap gap-2">
                 <span id="chip-sending-to" class="inline-flex items-center px-3 py-1.5 rounded-full bg-[#F7F9FC] border border-[#E2E8F0] text-xs font-medium text-[#0F172A]">
                   Sending to: Nodal Officer
@@ -899,7 +827,6 @@
                 </span>
               </div>
 
-              <!-- Optional Passenger Contact Fields -->
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div>
                   <label for="p-name" class="block text-xs font-medium text-[#475569] mb-1">Your full name</label>
@@ -918,7 +845,6 @@
                 </div>
               </div>
 
-              <!-- Clean Action Buttons -->
               <div class="flex flex-wrap items-center gap-2.5">
                 <button type="button" id="build-letter-btn" class="px-4 py-2 rounded-xl border border-[#E2E8F0] bg-white hover:bg-[#F7F9FC] text-sm font-medium text-[#0F172A] transition-colors">
                   Build Letter
@@ -931,11 +857,9 @@
                 </button>
               </div>
 
-              <!-- Stationery Textarea -->
               <textarea id="letter-textarea" rows="16"
                 class="w-full rounded-xl border border-[#E2E8F0] bg-[#FAFBFD] p-5 text-sm leading-relaxed text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0B63A5]/20 focus:border-[#0B63A5]"></textarea>
 
-              <!-- Bottom Navigation -->
               <div class="pt-4 border-t border-[#E2E8F0] flex items-center justify-between">
                 <button type="button" data-go-step="2" class="px-4 py-2.5 rounded-xl border border-[#E2E8F0] bg-white hover:bg-[#F7F9FC] text-sm font-medium text-[#0F172A] transition-colors">
                   ← Back to Proof
@@ -944,9 +868,7 @@
             </section>
           </div>
 
-          <!-- RIGHT COLUMN: Sticky Live Summary -->
           <aside class="sticky-summary space-y-4">
-            <!-- Card 1: Your Rights at a Glance -->
             <section class="bg-white border border-[#E2E8F0] rounded-2xl shadow-sm p-5 sm:p-6 space-y-5">
               <div>
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
@@ -959,23 +881,20 @@
                   Enter your flight times to check what you can ask for
                 </div>
                 <p id="rights-summary" class="text-sm text-[#475569] mt-1.5 leading-relaxed">
-                  Add your scheduled and revised times on the left—or click “Try an example flight”—to see your entitlements live.
+                  Add your flight details on the left to evaluate applicable DGCA passenger rights.
                 </p>
               </div>
 
-              <!-- What you can ask for -->
               <div id="rights-entitlements-wrap" class="hidden pt-4 border-t border-[#E2E8F0]">
                 <h3 class="text-xs font-semibold uppercase tracking-wider text-[#64748B] mb-2.5">What you can ask for</h3>
                 <ul id="rights-entitlements" class="space-y-2 text-sm text-[#0F172A]"></ul>
               </div>
 
-              <!-- Still helpful to attach -->
               <div class="pt-4 border-t border-[#E2E8F0]">
                 <h3 class="text-xs font-semibold uppercase tracking-wider text-[#64748B] mb-2.5">Still helpful to attach</h3>
                 <ul id="rights-checklist" class="space-y-2 text-sm"></ul>
               </div>
 
-              <!-- Collapsible Exact DGCA Rule Citations -->
               <details class="pt-3 border-t border-[#E2E8F0]">
                 <summary class="flex items-center justify-between text-xs font-semibold text-[#475569] hover:text-[#0B63A5] py-1 transition-colors">
                   <span>See exact DGCA rule citations</span>
@@ -1002,7 +921,6 @@
               </details>
             </section>
 
-            <!-- Card 2: Flight Timeline -->
             <section class="bg-white border border-[#E2E8F0] rounded-2xl shadow-sm p-5 sm:p-6">
               <h2 class="font-bold text-base text-[#0F172A] mb-3.5">Flight Timeline</h2>
               <div id="timeline-rail" class="space-y-3 text-sm text-[#475569]">
@@ -1016,14 +934,11 @@
 
   </main>
 
-  <!-- =================================================================
-       MINIMAL FOOTER
-       ================================================================= -->
   <footer class="site-footer bg-white border-t border-[#E2E8F0] py-6">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#64748B]">
       <div class="flex items-center gap-2.5">
         <svg class="w-5 h-5 shrink-0" aria-hidden="true"><use href="#fogrights-mark" /></svg>
-        <span>Guidance only — not formal legal advice. Your files stay on your device.</span>
+        <span>Guidance only — not formal legal advice. Verification checks fingerprints without uploading the file.</span>
       </div>
       <div class="flex flex-wrap items-center gap-4">
         <button type="button" id="footer-verify-btn" class="font-semibold text-[#0B63A5] hover:text-[#084F84] underline underline-offset-2 transition-colors">
@@ -1039,9 +954,6 @@
     </div>
   </footer>
 
-  <!-- =================================================================
-       VERIFICATION MODAL (strictly display: none !important when closed)
-       ================================================================= -->
   <div id="verify-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0F172A]/45 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="verify-title">
     <div class="bg-white w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-[#E2E8F0] shadow-2xl p-6 space-y-4">
       <div class="flex items-start justify-between gap-4">
@@ -1080,50 +992,53 @@
       </div>
 
       <div id="verify-output" class="hidden p-3.5 rounded-xl border text-sm"></div>
+      <div class="text-right pt-1">
+        <a href="verify.html" class="text-xs font-medium text-[#0B63A5] hover:underline">Open full verification page →</a>
+      </div>
     </div>
   </div>
 
-  <!-- Toast Root -->
   <div id="toast-root" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
-
+<script src="fogrights-core.js"></script>
   <script>
     (() => {
-      if ('scrollRestoration' in history) {
-        history.scrollRestoration = 'manual';
+      "use strict";
+
+      if ("scrollRestoration" in history) {
+        history.scrollRestoration = "manual";
       }
 
-      const DRAFT_KEY = 'fogrights_draft_v2';
-      const PROOFS_KEY = 'fogrights_proofs_v2';
-      const MAX_BYTES = 5 * 1024 * 1024;
-      const ZERO_HASH = '0'.repeat(64);
+      const C = window.FogRightsCore;
+      const FORM_KEY = "fogrights_form_v3";
 
       const DOC_LABELS = {
-        boarding_pass: 'Boarding pass or e-ticket',
-        notice: 'Airline SMS or email notice',
-        board_photo: 'Airport departure board photo',
-        receipt: 'Meal / hotel / cab receipt',
-        other: 'Other proof',
+        boarding_pass: "Boarding pass or e-ticket",
+        ticket: "Confirmed e-ticket",
+        notice: "Airline SMS or email notice",
+        board_photo: "Airport departure board photo",
+        receipt: "Meal / hotel / cab receipt",
+        other: "Other proof",
       };
 
       const REASON_LABELS = {
-        weather: 'Bad weather / fog / ATC',
-        operational: 'Airline operational or crew issue',
-        it_outage: 'System / IT outage',
-        vague: 'No clear reason given',
-        other: 'Other',
+        weather: "Bad weather / fog / ATC",
+        operational: "Airline operational or crew issue",
+        it_outage: "System / IT outage",
+        vague: "No clear reason given",
+        other: "Other",
       };
 
-      function generateCaseRef() {
-        const d = new Date();
-        const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
-        const rand = String(Math.floor(1000 + Math.random() * 9000));
-        return `FG-${ymd}-${rand}`;
-      }
-
       const state = {
-        ref: generateCaseRef(),
+        caseId: "",
+        token: "",
+        manifest: null,
+        lastEval: null,
+        lastPacket: null,
         pendingFile: null,
-        proofs: loadJson(PROOFS_KEY, []),
+        evalTimer: null,
+        evalAbort: null,
+        evalSeq: 0,
+        packetSeq: 0,
       };
 
       const $ = (id) => document.getElementById(id);
@@ -1132,7 +1047,7 @@
         try {
           const raw = localStorage.getItem(key);
           return raw ? JSON.parse(raw) : fallback;
-        } catch (e) {
+        } catch {
           return fallback;
         }
       }
@@ -1141,867 +1056,901 @@
         try {
           localStorage.setItem(key, JSON.stringify(val));
           return true;
-        } catch (e) {
+        } catch {
           return false;
         }
       }
 
-      function esc(str) {
-        return String(str ?? '').replace(/[&<>"']/g, (ch) => ({
-          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-        }[ch]));
-      }
-
-      // Instant scroll reset helper
       function scrollPageToTop() {
-        if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        if (document.activeElement && typeof document.activeElement.blur === "function") {
           document.activeElement.blur();
         }
-        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
         document.documentElement.scrollTop = 0;
         document.body.scrollTop = 0;
       }
 
-      // View switcher
+      function showToast(message, variant = "dark") {
+        const root = $("toast-root");
+        if (!root) return;
+        const el = document.createElement("div");
+        const cls =
+          variant === "success"
+            ? "bg-[#047857] text-white"
+            : variant === "error"
+            ? "bg-[#BE123C] text-white"
+            : "bg-[#0F172A] text-white";
+        el.className = `toast-msg pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium ${cls}`;
+        el.textContent = message;
+        root.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = "0";
+          el.style.transition = "opacity 0.2s ease";
+          setTimeout(() => el.remove(), 220);
+        }, 2800);
+      }
+
+      async function copyText(text, successMsg) {
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+            showToast(successMsg, "success");
+            return;
+          }
+        } catch {
+          // fallback below
+        }
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast(successMsg, "success");
+        } catch {
+          showToast("Please select and copy manually.", "error");
+        }
+        ta.remove();
+      }
+
       function showView(viewName) {
-        const isWorkspace = viewName === 'workspace';
-        $('view-landing').classList.toggle('hidden', isWorkspace);
-        $('view-workspace').classList.toggle('hidden', !isWorkspace);
-        $('example-menu').classList.add('hidden');
+        const isWorkspace = viewName === "workspace";
+        $("view-landing")?.classList.toggle("hidden", isWorkspace);
+        $("view-workspace")?.classList.toggle("hidden", !isWorkspace);
 
         if (isWorkspace) {
-          $('view-workspace').classList.remove('panel-enter');
-          void $('view-workspace').offsetWidth;
-          $('view-workspace').classList.add('panel-enter');
-          renderAll();
+          const ws = $("view-workspace");
+          if (ws) {
+            ws.classList.remove("panel-enter");
+            void ws.offsetWidth;
+            ws.classList.add("panel-enter");
+          }
+          renderUI();
+          scheduleEvaluate();
         } else {
-          $('view-landing').classList.remove('panel-enter');
-          void $('view-landing').offsetWidth;
-          $('view-landing').classList.add('panel-enter');
+          const lp = $("view-landing");
+          if (lp) {
+            lp.classList.remove("panel-enter");
+            void lp.offsetWidth;
+            lp.classList.add("panel-enter");
+          }
         }
-
         scrollPageToTop();
         requestAnimationFrame(scrollPageToTop);
       }
 
-      // Step switcher
       function goToStep(stepNum) {
         const target = Number(stepNum);
         [1, 2, 3].forEach((n) => {
           const panel = $(`step-${n}`);
           const tab = $(`step-tab-${n}`);
+          if (!panel || !tab) return;
           const active = n === target;
 
-          panel.classList.toggle('hidden', !active);
-          tab.setAttribute('aria-selected', String(active));
+          panel.classList.toggle("hidden", !active);
+          tab.setAttribute("aria-selected", String(active));
 
           if (active) {
-            tab.className = 'step-tab whitespace-nowrap px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-colors bg-[#0B63A5] text-white';
-            panel.classList.remove('panel-enter');
+            tab.className =
+              "step-tab whitespace-nowrap px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-colors bg-[#0B63A5] text-white";
+            panel.classList.remove("panel-enter");
             void panel.offsetWidth;
-            panel.classList.add('panel-enter');
+            panel.classList.add("panel-enter");
           } else {
-            tab.className = 'step-tab whitespace-nowrap px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium transition-colors text-[#475569] hover:text-[#0F172A] hover:bg-white';
+            tab.className =
+              "step-tab whitespace-nowrap px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium transition-colors text-[#475569] hover:text-[#0F172A] hover:bg-white";
           }
         });
 
-        if (target === 3) renderLetter();
+        if (target === 2 && state.caseId && state.token) {
+          refreshManifest();
+        }
+        if (target === 3) {
+          fetchAndRenderPacket();
+        }
         scrollPageToTop();
         requestAnimationFrame(scrollPageToTop);
       }
 
-      function showToast(message, variant = 'dark') {
-        const el = document.createElement('div');
-        const cls = variant === 'success'
-          ? 'bg-[#047857] text-white'
-          : variant === 'error'
-          ? 'bg-[#BE123C] text-white'
-          : 'bg-[#0F172A] text-white';
-        el.className = `toast-msg pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium ${cls}`;
-        el.textContent = message;
-        $('toast-root').appendChild(el);
-        setTimeout(() => {
-          el.style.opacity = '0';
-          el.style.transition = 'opacity 0.2s ease';
-          setTimeout(() => el.remove(), 220);
-        }, 2400);
-      }
-
-      function copyText(text, successMsg) {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try {
-          document.execCommand('copy');
-          showToast(successMsg, 'success');
-        } catch (e) {
-          showToast('Please select and copy manually.', 'error');
-        }
-        ta.remove();
-      }
-
-      function formatBytes(bytes) {
-        if (bytes < 1024) return `${bytes} B`;
-        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-        return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-      }
-
-      function formatDuration(mins) {
-        const h = Math.floor(mins / 60);
-        const m = mins % 60;
-        if (h === 0) return `${m}m`;
-        if (m === 0) return `${h}h`;
-        return `${h}h ${m}m`;
-      }
-
-      function formatINR(num) {
-        return '₹' + (Number(num) || 0).toLocaleString('en-IN');
-      }
-
-      function formatIst(value) {
-        if (!value) return '';
-        const d = new Date(value);
-        if (isNaN(d.getTime())) return value;
-        return d.toLocaleString('en-IN', {
-          day: 'numeric', month: 'short', year: 'numeric',
-          hour: '2-digit', minute: '2-digit', hour12: false,
-        }) + ' IST';
-      }
-
-      // Real SHA-256 hashing via Web Crypto API
-      async function sha256Buffer(arrayBuffer) {
-        if (window.crypto && crypto.subtle) {
-          const digest = await crypto.subtle.digest('SHA-256', arrayBuffer);
-          return Array.from(new Uint8Array(digest))
-            .map((b) => b.toString(16).padStart(2, '0'))
-            .join('');
-        }
-        throw new Error('SHA-256 requires a modern secure browser context (https or localhost).');
-      }
-
-      async function sha256Text(str) {
-        const enc = new TextEncoder().encode(str);
-        return sha256Buffer(enc.buffer);
-      }
-
-      async function computeChainHash(fileHash, prevHash, timestamp, name, docType) {
-        return sha256Text(`${prevHash}|${fileHash}|${timestamp}|${name}|${docType}`);
-      }
-
       function readForm() {
         return {
-          airline: $('f-airline').value.trim(),
-          flightNum: $('f-number').value.trim().toUpperCase(),
-          carrier: $('f-carrier').value,
-          origin: $('f-origin').value.trim().toUpperCase(),
-          dest: $('f-dest').value.trim().toUpperCase(),
-          duration: Number($('f-duration').value) || 0,
-          disruption: $('f-disruption').value,
-          sched: $('f-sched').value,
-          revised: $('f-revised').value,
-          notice: $('f-notice').value,
-          reason: $('f-reason').value,
-          wording: $('f-wording').value.trim(),
-          baseFare: Number($('f-basefare').value) || 0,
-          fuel: Number($('f-fuel').value) || 0,
-          payment: $('f-payment').value,
-          checkin: $('f-checkin').value,
-          contact: $('f-contact').value,
-          alt: $('f-alt').value,
-          declinedAlt: $('f-declined-alt').checked,
+          airline: $("f-airline")?.value.trim() || "",
+          flightNum: $("f-number")?.value.trim().toUpperCase() || "",
+          carrier: $("f-carrier")?.value || "",
+          origin: $("f-origin")?.value.trim().toUpperCase() || "",
+          dest: $("f-dest")?.value.trim().toUpperCase() || "",
+          duration: $("f-duration")?.value.trim() || "",
+          disruption: $("f-disruption")?.value || "delay",
+          sched: $("f-sched")?.value || "",
+          revised: $("f-revised")?.value || "",
+          notice: $("f-notice")?.value || "",
+          reason: $("f-reason")?.value || "",
+          wording: $("f-wording")?.value.trim() || "",
+          baseFare: $("f-basefare")?.value.trim() || "",
+          fuel: $("f-fuel")?.value.trim() || "",
+          payment: $("f-payment")?.value || "",
+          checkin: $("f-checkin")?.value || "",
+          contact: $("f-contact")?.value || "",
+          alt: $("f-alt")?.value || "",
+          declinedAlt: Boolean($("f-declined-alt")?.checked),
+          isDomestic: $("f-domestic")?.value || "",
+          voluntary: $("f-voluntary")?.value || "",
+          altTaken: $("f-alt-taken")?.value || "",
+          altDelayMins: $("f-alt-delay")?.value.trim() || "",
+          involuntaryDowngrade: $("f-involuntary-downgrade")?.value || "",
+          ticketPrice: $("f-ticket-price")?.value.trim() || "",
+          distanceKm: $("f-distance-km")?.value.trim() || "",
         };
       }
 
       function applyForm(data) {
         if (!data) return;
-        if (data.airline !== undefined) $('f-airline').value = data.airline;
-        if (data.flightNum !== undefined) $('f-number').value = data.flightNum;
-        if (data.carrier !== undefined) $('f-carrier').value = data.carrier;
-        if (data.origin !== undefined) $('f-origin').value = data.origin;
-        if (data.dest !== undefined) $('f-dest').value = data.dest;
-        if (data.duration !== undefined) $('f-duration').value = data.duration || '';
-        if (data.disruption !== undefined) $('f-disruption').value = data.disruption;
-        if (data.sched !== undefined) $('f-sched').value = data.sched;
-        if (data.revised !== undefined) $('f-revised').value = data.revised;
-        if (data.notice !== undefined) $('f-notice').value = data.notice;
-        if (data.reason !== undefined) $('f-reason').value = data.reason;
-        if (data.wording !== undefined) $('f-wording').value = data.wording;
-        if (data.baseFare !== undefined) $('f-basefare').value = data.baseFare || '';
-        if (data.fuel !== undefined) $('f-fuel').value = data.fuel || '';
-        if (data.payment !== undefined) $('f-payment').value = data.payment;
-        if (data.checkin !== undefined) $('f-checkin').value = data.checkin;
-        if (data.contact !== undefined) $('f-contact').value = data.contact;
-        if (data.alt !== undefined) $('f-alt').value = data.alt;
-        if (data.declinedAlt !== undefined) $('f-declined-alt').checked = Boolean(data.declinedAlt);
+        const setVal = (id, v) => {
+          const el = $(id);
+          if (el && v !== undefined && v !== null) el.value = v;
+        };
+        setVal("f-airline", data.airline);
+        setVal("f-number", data.flightNum || data.flight_number);
+        setVal("f-carrier", data.carrier || data.carrier_type);
+        setVal("f-origin", data.origin);
+        setVal("f-dest", data.dest || data.destination);
+        setVal("f-duration", data.duration ?? data.block_time_minutes ?? "");
+        setVal("f-disruption", data.disruption || data.disruption_type);
+        setVal("f-sched", toLocalInput(data.sched || data.scheduled_departure));
+        setVal("f-revised", toLocalInput(data.revised || data.revised_departure));
+        setVal("f-notice", toLocalInput(data.notice || data.cancellation_noticed_at));
+        setVal("f-reason", data.reason);
+        setVal("f-wording", data.wording || data.stated_cause);
+        setVal("f-basefare", data.baseFare ?? data.basic_fare_inr ?? "");
+        setVal("f-fuel", data.fuel ?? data.fuel_surcharge_inr ?? "");
+        setVal("f-payment", data.payment || data.payment_mode);
+        setVal("f-checkin", triToSelect(data.checkin ?? data.checked_in_on_time));
+        setVal("f-contact", triToSelect(data.contact ?? data.contact_details_provided));
+        setVal("f-alt", triToSelect(data.alt ?? data.alternate_offered));
+        if ($("f-declined-alt") && (data.declinedAlt !== undefined || data.alternate_refused !== undefined)) {
+          $("f-declined-alt").checked = Boolean(data.declinedAlt ?? data.alternate_refused);
+        }
+        setVal("f-domestic", triToSelect(data.isDomestic ?? data.is_domestic));
+        setVal("f-voluntary", triToSelect(data.voluntary));
+        setVal("f-alt-taken", triToSelect(data.altTaken ?? data.alternate_taken));
+        setVal("f-alt-delay", data.altDelayMins ?? data.alternate_departure_delay_minutes ?? "");
+        setVal("f-involuntary-downgrade", triToSelect(data.involuntaryDowngrade ?? data.involuntary_downgrade));
+        setVal("f-ticket-price", data.ticketPrice ?? data.ticket_price_inr ?? "");
+        setVal("f-distance-km", data.distanceKm ?? data.distance_km ?? "");
       }
 
-      function refundTimeline(payment) {
-        if (payment === 'credit_card') return 'within 7 days to your credit card account (Part II Rev. 3, 3(a))';
-        if (payment === 'cash') return 'immediately at the airport counter';
-        if (payment === 'agent') return 'coordinated through your original booking agent / portal';
-        return 'within 7–14 days to your original payment method';
+      function triToSelect(v) {
+        if (v === true || v === "yes") return "yes";
+        if (v === false || v === "no") return "no";
+        if (v === "unknown") return "unknown";
+        return undefined;
       }
 
-      // Live DGCA Rights Evaluator
-      function evaluate(f) {
-        const hasInput = Boolean(f.airline || f.flightNum || f.origin || f.dest || f.sched);
-        if (!hasInput) {
-          return {
-            ready: false,
-            badge: 'Waiting for flight times',
-            badgeCls: 'bg-[#F1F5F9] border-[#E2E8F0] text-[#475569]',
-            headline: 'Enter your flight times to check what you can ask for',
-            summary: 'Add your scheduled and revised times on the left—or click “Try an example flight”—to see your entitlements live.',
-            entitlements: [],
-            citations: [
-              { clause: 'Part IV, Para 3.4', text: 'Delay facilities and >6h refund/rebooking rights' },
-              { clause: 'Part II, Rev. 3', text: 'Ticket refund timelines by payment method' },
-            ],
-            delayLabel: '',
-          };
-        }
+      function toLocalInput(v) {
+        if (!v) return undefined;
+        const s = String(v);
+        const m = s.match(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})/);
+        return m ? m[1] : s;
+      }
 
-        if (f.carrier === 'foreign') {
-          return {
-            ready: true,
-            badge: 'Foreign airline rules apply',
-            badgeCls: 'bg-[#F1F5F9] border-[#E2E8F0] text-[#475569]',
-            headline: 'International rules likely govern this flight',
-            summary: 'DGCA domestic compensation rules mainly apply to Indian carriers. Depending on where your flight departed, international conventions or local rules (such as EU261 or UK261) may apply instead.',
-            entitlements: [
-              'Check the passenger rights policy for your departure country or region.',
-              'Save your boarding pass, notices, and receipts in Step 2.',
-              'You can still send a written claim to the airline’s local Nodal Officer.',
-            ],
-            citations: [
-              { clause: 'Scope Note', text: 'Part IV primarily applies to Indian carriers & departures from India.' },
-            ],
-            delayLabel: '',
-          };
-        }
+      function currentEntries() {
+        return Array.isArray(state.manifest?.entries) ? state.manifest.entries : [];
+      }
 
-        const isWeather = f.reason === 'weather';
-        const isVagueOrIT = f.reason === 'it_outage' || f.reason === 'vague';
-        const fareBasis = f.baseFare + f.fuel;
-        const schedD = f.sched ? new Date(f.sched) : null;
+      function currentEvidenceTypes(disruption) {
+        const meta = C.loadDocMeta(state.caseId);
+        return C.mapEvidenceTypesForEngine(currentEntries(), meta, disruption);
+      }
 
-        // DELAY
-        if (f.disruption === 'delay') {
-          const revD = f.revised ? new Date(f.revised) : null;
-          const delayMins = (schedD && revD && !isNaN(schedD) && !isNaN(revD))
-            ? Math.max(0, Math.round((revD - schedD) / 60000))
-            : null;
-
-          if (delayMins === null) {
-            return {
-              ready: true,
-              badge: 'Waiting for flight times',
-              badgeCls: 'bg-[#F1F5F9] border-[#E2E8F0] text-[#475569]',
-              headline: 'Add scheduled and new departure times',
-              summary: 'Once both times are entered, FogRights calculates the exact delay duration and eligible protections.',
-              entitlements: ['Keep your boarding pass and airline delay SMS handy.'],
-              citations: [{ clause: 'Para 3.4', text: 'Delay thresholds depend on block time & delay length.' }],
-              delayLabel: '',
-            };
-          }
-
-          const dLabel = `${formatDuration(delayMins)} delay`;
-          const mealMin = f.duration > 300 ? 240 : (f.duration > 150 ? 180 : 120);
-          const schedHr = schedD ? schedD.getHours() : 12;
-          const overnight = (schedHr >= 20 || schedHr < 3) && delayMins > 360;
-          const needsHotel = delayMins > 1440 || overnight;
-
-          const citations = [
-            { clause: 'Para 3.4', text: 'Delays do not carry flat cash payouts; rights cover care & refund/rebooking.' },
-          ];
-          if (delayMins > 360) citations.push({ clause: 'Para 3.4.2', text: 'Alternate flight within 6h OR full refund for delays > 6h.' });
-          if (isWeather) citations.push({ clause: 'Para 1.4 & 1.5', text: 'Weather/ATC may exempt meal/hotel facilities; refund/rebook still applies.' });
-          citations.push({ clause: 'Part II, 3(a)', text: `Refund timeline: ${refundTimeline(f.payment)}` });
-
-          if (delayMins > 360) {
-            const ents = [
-              `Alternate flight within 6 hours OR a full refund (${refundTimeline(f.payment)}).`,
-              isWeather
-                ? 'Meals/hotel vouchers may be exempt during verified fog, weather, or ATC restrictions.'
-                : (needsHotel ? 'Complimentary meals, refreshments, and hotel accommodation with transfers.' : 'Complimentary meals and refreshments while waiting.'),
-            ];
-            if (isVagueOrIT) {
-              ents.push('Vague or IT-failure reasons typically do NOT automatically qualify as weather exemptions—keep written proof of the airline’s statement.');
-            }
-            return {
-              ready: true,
-              badge: isWeather ? 'Weather exemption likely' : 'Refund or rebooking eligible',
-              badgeCls: isWeather
-                ? 'bg-[#FFFBEB] border-[#FDE68A] text-[#B45309]'
-                : 'bg-[#ECFDF5] border-[#A7F3D0] text-[#047857]',
-              headline: `${dLabel} — Alternate flight or full refund`,
-              summary: isWeather
-                ? 'Verified fog, severe weather, or ATC restrictions may exempt the airline from meal/hotel facilities, but your right to an alternate flight or a full refund for a delay over 6 hours still applies.'
-                : 'Under DGCA rules, delays do not carry flat cash compensation, but you may choose an alternate flight within 6 hours or a full refund, plus care facilities.',
-              entitlements: ents,
-              citations,
-              delayLabel: dLabel,
-            };
-          }
-
-          if (delayMins >= mealMin) {
-            const ents = [
-              isWeather
-                ? 'Ask at the gate desk for refreshments; verified weather/ATC may exempt vouchers.'
-                : 'Complimentary meals and refreshments proportionate to waiting time.',
-              'If the delay crosses 6 hours, you may request an alternate flight or a full refund.',
-            ];
-            if (isVagueOrIT) ents.push('Vague or IT-failure reasons typically do NOT qualify as weather exemptions.');
-            return {
-              ready: true,
-              badge: isWeather ? 'Weather exemption likely' : 'Meals & care eligible',
-              badgeCls: isWeather
-                ? 'bg-[#FFFBEB] border-[#FDE68A] text-[#B45309]'
-                : 'bg-[#ECFDF5] border-[#A7F3D0] text-[#047857]',
-              headline: `${dLabel} — Meals and refreshments`,
-              summary: `Delay meets the ${formatDuration(mealMin)} meal threshold for this flight duration. Flat cash payouts do not apply to delays.`,
-              entitlements: ents,
-              citations,
-              delayLabel: dLabel,
-            };
-          }
-
-          return {
-            ready: true,
-            badge: 'Under meal threshold',
-            badgeCls: 'bg-[#F1F5F9] border-[#E2E8F0] text-[#475569]',
-            headline: `${dLabel} — Short delay`,
-            summary: `Meal rights start at ${formatDuration(mealMin)} for this flight duration, and refund/rebooking options start past 6 hours.`,
-            entitlements: ['Keep tracking departure updates and save airline messages if the delay grows.'],
-            citations,
-            delayLabel: dLabel,
-          };
-        }
-
-        // CANCELLATION
-        if (f.disruption === 'cancellation') {
-          const noticeD = f.notice ? new Date(f.notice) : null;
-          const noticeHrs = (schedD && noticeD && !isNaN(schedD) && !isNaN(noticeD))
-            ? Math.max(0, (schedD - noticeD) / 3600000)
-            : null;
-          const tierCap = f.duration > 0 && f.duration <= 60 ? 5000 : (f.duration > 0 && f.duration <= 120 ? 7500 : 10000);
-          const comp = fareBasis > 0 ? Math.min(tierCap, fareBasis) : tierCap;
-
-          const citations = [
-            { clause: 'Para 3.3', text: 'Cancellation alternate flight, full refund, and compensation rules.' },
-            { clause: 'Part II, 3(a)', text: `Refund timeline: ${refundTimeline(f.payment)}` },
-          ];
-          if (isWeather) citations.push({ clause: 'Para 1.4 & 1.5', text: 'Weather/ATC exempts cash compensation; refund/rebook remains.' });
-
-          if (isWeather) {
-            return {
-              ready: true,
-              badge: 'Weather exemption likely',
-              badgeCls: 'bg-[#FFFBEB] border-[#FDE68A] text-[#B45309]',
-              headline: 'Cancelled — Alternate flight or full refund',
-              summary: 'Extraordinary circumstances like fog, weather, or ATC exempt the airline from cash compensation, but you are still eligible for an alternate flight or a full refund.',
-              entitlements: [
-                `Full refund (${refundTimeline(f.payment)}) OR an alternate flight at no extra cost.`,
-              ],
-              citations,
-              delayLabel: noticeHrs !== null ? `${noticeHrs.toFixed(1)}h notice` : 'Cancelled',
-            };
-          }
-
-          if (noticeHrs !== null && noticeHrs > 336) {
-            return {
-              ready: true,
-              badge: 'Over 2 weeks notice',
-              badgeCls: 'bg-[#F1F5F9] border-[#E2E8F0] text-[#475569]',
-              headline: 'Refund or alternate flight eligible',
-              summary: 'Notice was given more than 2 weeks before departure, so cash compensation typically does not apply.',
-              entitlements: [`Full refund (${refundTimeline(f.payment)}) OR an alternate flight.`],
-              citations,
-              delayLabel: `${Math.round(noticeHrs / 24)}d notice`,
-            };
-          }
-
-          const ents = [
-            `Cash compensation up to ${formatINR(comp)} (duration tier ${formatINR(tierCap)}, capped at base fare + fuel surcharge if lower).`,
-            `Full refund (${refundTimeline(f.payment)}) OR an alternate flight.`,
-            f.contact === 'no' ? 'Note: Missing contact details on the booking may affect compensation eligibility.' : 'Ensure you checked in on time (if applicable) and keep proof of cancellation notice.',
-          ];
-          if (isVagueOrIT) ents.push('Vague or IT-failure reasons typically do NOT qualify as weather exemptions.');
-
-          return {
-            ready: true,
-            badge: 'Compensation may apply',
-            badgeCls: 'bg-[#ECFDF5] border-[#A7F3D0] text-[#047857]',
-            headline: `Up to ${formatINR(comp)} + full refund`,
-            summary: 'For non-extraordinary cancellations within 2 weeks of departure without a timely alternate flight, you may ask for compensation plus a refund or rebooking.',
-            entitlements: ents,
-            citations,
-            delayLabel: noticeHrs !== null ? `${noticeHrs.toFixed(1)}h notice` : 'Cancelled',
-          };
-        }
-
-        // DENIED BOARDING
-        const cap24 = Math.min(10000, fareBasis > 0 ? fareBasis * 2 : 10000);
-        const capOver = Math.min(20000, fareBasis > 0 ? fareBasis * 4 : 20000);
+      function buildEnginePayload(form) {
+        const flight = C.mapFormToFlight(form);
         return {
-          ready: true,
-          badge: f.checkin === 'no' ? 'Check-in required' : 'Compensation may apply',
-          badgeCls: f.checkin === 'no'
-            ? 'bg-[#FFF1F2] border-[#FECDD3] text-[#BE123C]'
-            : 'bg-[#ECFDF5] border-[#A7F3D0] text-[#047857]',
-          headline: f.checkin === 'no' ? 'Timely check-in is required' : `Up to ${formatINR(cap24)} – ${formatINR(capOver)}`,
-          summary: f.checkin === 'no'
-            ? 'Denied-boarding compensation only applies when you held a confirmed ticket and checked in on time.'
-            : 'Compensation depends on how soon the airline arranges an alternate flight (zero if within 1 hour).',
-          entitlements: f.checkin === 'no'
-            ? ['Review your airline’s fare refund conditions.']
-            : [
-                'Alternate flight within 1 hour: no cash compensation.',
-                `Within 24 hours: 200% of base fare + fuel surcharge (up to ₹10,000, est. ${formatINR(cap24)}).`,
-                `Beyond 24 hours or no flight: 400% of base fare + fuel surcharge (up to ₹20,000, est. ${formatINR(capOver)}).`,
-                `Full refund (${refundTimeline(f.payment)}) if you choose not to travel.`,
-              ],
-          citations: [{ clause: 'Para 3.2', text: 'Denied boarding compensation tiers (0% / 200% / 400%).' }],
-          delayLabel: 'Denied boarding',
+          flight,
+          events: [],
+          evidence_types: currentEvidenceTypes(flight.disruption_type),
         };
       }
 
-      function renderAll() {
-        const f = readForm();
-        const ev = evaluate(f);
-
-        // Toggle conditional fields
-        $('wrap-revised').classList.toggle('hidden', f.disruption !== 'delay');
-        $('wrap-notice').classList.toggle('hidden', f.disruption !== 'cancellation');
-        $('clear-form-btn').classList.toggle('hidden', !(f.airline || f.flightNum || f.origin || f.dest || f.sched));
-
-        // Rights card
-        $('rights-badge').className = `inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${ev.badgeCls}`;
-        $('rights-badge').textContent = ev.badge;
-        $('rights-headline').textContent = ev.headline;
-        $('rights-summary').textContent = ev.summary;
-
-        if (ev.entitlements.length > 0) {
-          $('rights-entitlements-wrap').classList.remove('hidden');
-          $('rights-entitlements').innerHTML = ev.entitlements
-            .map((e) => `<li class="flex items-start gap-2"><span class="text-[#0B63A5] font-bold leading-5">•</span><span>${esc(e)}</span></li>`)
-            .join('');
-        } else {
-          $('rights-entitlements-wrap').classList.add('hidden');
-        }
-
-        // Dynamic Checklist
-        const hasBP = state.proofs.some((p) => p.type === 'boarding_pass');
-        const hasNotice = state.proofs.some((p) => p.type === 'notice' || p.type === 'board_photo');
-        const hasReceipt = state.proofs.some((p) => p.type === 'receipt');
-        const items = [
-          { label: 'Boarding pass or e-ticket', done: hasBP },
-          { label: 'Airline SMS, email, or board photo', done: hasNotice },
-          { label: 'Meal, hotel, or cab receipts', done: hasReceipt },
-        ];
-        $('rights-checklist').innerHTML = items.map((i) => `
-          <li class="flex items-center gap-2 ${i.done ? 'text-[#047857]' : 'text-[#475569]'}">
-            <span class="w-4 h-4 rounded-full flex items-center justify-center shrink-0 border ${i.done ? 'bg-[#ECFDF5] border-[#A7F3D0]' : 'bg-white border-[#CBD5E1]'}">
-              ${i.done ? '<svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
-            </span>
-            <span class="${i.done ? 'line-through' : ''}">${esc(i.label)}</span>
-          </li>`).join('');
-
-        // DGCA Citations table
-        $('dgca-citations-body').innerHTML = ev.citations
-          .map((c) => `<tr><td class="px-2.5 py-2 font-medium text-[#0F172A] whitespace-nowrap align-top">${esc(c.clause)}</td><td class="px-2.5 py-2">${esc(c.text)}</td></tr>`)
-          .join('');
-
-        // Flight Timeline rail
-        const tl = [];
-        if (f.sched) {
-          const title = [f.airline, f.flightNum].filter(Boolean).join(' ') || 'Scheduled departure';
-          const route = (f.origin && f.dest) ? ` (${f.origin} → ${f.dest})` : '';
-          tl.push({ title: `${title}${route}`, sub: formatIst(f.sched), dot: 'bg-[#475569]' });
-        }
-        if (f.disruption === 'delay' && f.revised) {
-          tl.push({ title: `Revised departure${ev.delayLabel ? ` · ${ev.delayLabel}` : ''}`, sub: `${formatIst(f.revised)} · ${REASON_LABELS[f.reason]}`, dot: 'bg-[#B45309]' });
-        } else if (f.disruption === 'cancellation' && f.notice) {
-          tl.push({ title: 'Cancellation notice', sub: `${formatIst(f.notice)} · ${REASON_LABELS[f.reason]}`, dot: 'bg-[#BE123C]' });
-        }
-        state.proofs.forEach((p) => {
-          tl.push({ title: `Proof saved: ${p.name}`, sub: p.timestamp, dot: 'bg-[#047857]' });
-        });
-
-        const rail = $('timeline-rail');
-        if (tl.length === 0) {
-          rail.innerHTML = `<p class="text-xs text-[#64748B]">Your scheduled departure, disruption notice, and saved proof documents will appear here.</p>`;
-        } else {
-          rail.innerHTML = tl.map((t, idx) => `
-            <div class="relative flex items-start gap-3">
-              ${idx < tl.length - 1 ? '<div class="absolute left-[4px] top-4 bottom-[-14px] w-px bg-[#E2E8F0]"></div>' : ''}
-              <span class="w-2.5 h-2.5 rounded-full ${t.dot} mt-1.5 shrink-0 relative z-10"></span>
-              <div class="min-w-0">
-                <div class="text-xs font-semibold text-[#0F172A] truncate">${esc(t.title)}</div>
-                <div class="text-[11px] text-[#64748B] tabular-nums">${esc(t.sub)}</div>
-              </div>
-            </div>`).join('');
-        }
-
-        renderProofList();
-        renderLetter();
+      function scheduleEvaluate(delayMs = 240) {
+        clearTimeout(state.evalTimer);
+        state.evalTimer = setTimeout(runEvaluate, delayMs);
       }
 
-      function renderProofList() {
-        $('proof-count').textContent = `(${state.proofs.length})`;
-        $('proof-export-actions').classList.toggle('hidden', state.proofs.length === 0);
+      async function runEvaluate() {
+        const form = readForm();
+        const hasAnyInput = Boolean(
+          form.airline || form.flightNum || form.origin || form.dest || form.sched
+        );
 
-        const list = $('proof-list');
-        if (state.proofs.length === 0) {
-          list.innerHTML = `<div class="p-4 rounded-xl bg-[#F7F9FC] border border-[#E2E8F0] text-sm text-[#64748B] text-center">No proof added yet. Upload your boarding pass or airline notice above.</div>`;
+        renderUI();
+
+        if (!hasAnyInput) {
+          state.lastEval = null;
+          renderEvaluationCard(null, null);
           return;
         }
 
-        list.innerHTML = state.proofs.map((p) => `
+        if (state.evalAbort) state.evalAbort.abort();
+        state.evalAbort = new AbortController();
+        const mySeq = ++state.evalSeq;
+
+        try {
+          const payload = buildEnginePayload(form);
+          const result = await C.evaluate(payload, {
+            caseId: state.caseId,
+            token: state.token,
+            signal: state.evalAbort.signal,
+          });
+          if (mySeq !== state.evalSeq) return;
+          state.lastEval = result;
+          renderEvaluationCard(result, null);
+          renderTimeline();
+        } catch (err) {
+          if (err.name === "AbortError" || mySeq !== state.evalSeq) return;
+          state.lastEval = null;
+          renderEvaluationCard(null, err.message || "Could not reach the rules service.");
+        }
+      }
+
+      function renderEvaluationCard(ev, errorMsg) {
+        const badge = $("rights-badge");
+        const headline = $("rights-headline");
+        const summary = $("rights-summary");
+        const entWrap = $("rights-entitlements-wrap");
+        const entList = $("rights-entitlements");
+        const citBody = $("dgca-citations-body");
+
+        if (errorMsg) {
+          badge.className =
+            "inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border bg-[#FFF1F2] border-[#FECDD3] text-[#BE123C]";
+          badge.textContent = "Service unreachable";
+          headline.textContent = "Could not evaluate right now";
+          summary.textContent = errorMsg;
+          entWrap.classList.add("hidden");
+          citBody.innerHTML = "";
+          return;
+        }
+
+        if (!ev) {
+          badge.className =
+            "inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border bg-[#F1F5F9] border-[#E2E8F0] text-[#475569]";
+          badge.textContent = "Waiting for flight details";
+          headline.textContent = "Enter your flight times to check what you can ask for";
+          summary.textContent =
+            "Add your flight details on the left to evaluate applicable DGCA passenger rights.";
+          entWrap.classList.add("hidden");
+          citBody.innerHTML =
+            `<tr><td class="px-2.5 py-2 font-medium text-[#0F172A] whitespace-nowrap align-top">Part IV, 3.4</td><td class="px-2.5 py-2">Delay care facilities and refund/rebooking thresholds</td></tr>` +
+            `<tr><td class="px-2.5 py-2 font-medium text-[#0F172A] whitespace-nowrap align-top">Part II, Rev. 3</td><td class="px-2.5 py-2">Refund timelines by payment mode (PDF pending verification)</td></tr>`;
+          return;
+        }
+
+        const vm = C.verdictMeta(ev.verdict);
+        badge.className = `inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${vm.cls}`;
+        badge.textContent = vm.label;
+
+        const computed = ev.computed || {};
+        if (computed.delay_minutes !== undefined && computed.delay_minutes !== null) {
+          headline.textContent = `Delay: ${C.formatDuration(computed.delay_minutes)}`;
+        } else if (computed.notice_hours !== undefined && computed.notice_hours !== null) {
+          headline.textContent = `Cancellation notice: ${computed.notice_hours}h before departure`;
+        } else {
+          headline.textContent = vm.label;
+        }
+        summary.textContent = ev.summary || "";
+
+        const bullets = [];
+        (ev.entitlements || []).forEach((e) => {
+          const amt =
+            e.amount_inr != null && !String(e.label || "").includes("INR")
+              ? ` (${C.formatINR(e.amount_inr)})`
+              : "";
+          const parts = [`${e.label || e.type || "Entitlement"}${amt}`];
+          if (e.details) parts.push(e.details);
+          if (e.caution) parts.push(`Note: ${e.caution}`);
+          bullets.push({ text: parts.join(" — "), tone: "text-[#0B63A5]" });
+        });
+        (ev.missing_inputs || []).forEach((m) => {
+          bullets.push({
+            text: `Missing input: ${m.label} — ${m.reason}`,
+            tone: "text-[#B45309]",
+          });
+        });
+        (ev.missing_evidence || []).forEach((m) => {
+          bullets.push({
+            text: `Helpful proof: ${m.item} — ${m.reason}`,
+            tone: "text-[#475569]",
+          });
+        });
+        (ev.warnings || []).forEach((w) => {
+          bullets.push({ text: `Note: ${w}`, tone: "text-[#B45309]" });
+        });
+
+        if (bullets.length > 0) {
+          entWrap.classList.remove("hidden");
+          entList.innerHTML = bullets
+            .map(
+              (b) =>
+                `<li class="flex items-start gap-2"><span class="${b.tone} font-bold leading-5">•</span><span>${C.esc(b.text)}</span></li>`
+            )
+            .join("");
+        } else {
+          entWrap.classList.add("hidden");
+        }
+
+        const clauses = Array.isArray(ev.clauses) ? ev.clauses : [];
+        citBody.innerHTML = clauses
+          .map(
+            (c) =>
+              `<tr><td class="px-2.5 py-2 font-medium text-[#0F172A] whitespace-nowrap align-top">${C.esc(
+                c.clause || ""
+              )}</td><td class="px-2.5 py-2">${C.esc(c.conclusion || "")}</td></tr>`
+          )
+          .join("");
+      }
+
+      function renderUI() {
+        const f = readForm();
+        $("wrap-revised")?.classList.toggle("hidden", f.disruption !== "delay");
+        $("wrap-notice")?.classList.toggle("hidden", f.disruption !== "cancellation");
+        $("clear-form-btn")?.classList.toggle(
+          "hidden",
+          !(f.airline || f.flightNum || f.origin || f.dest || f.sched)
+        );
+        $("copy-case-link-btn")?.classList.toggle("hidden", !(state.caseId && state.token));
+
+        renderChecklist();
+        renderTimeline();
+        renderProofList();
+        updateChips();
+      }
+
+      function renderChecklist() {
+        const entries = currentEntries();
+        const meta = C.loadDocMeta(state.caseId);
+        const types = new Set(entries.map((e) => (meta[e.s3_key] || {}).type || ""));
+        const items = [
+          {
+            label: "Boarding pass or e-ticket",
+            done: types.has("boarding_pass") || types.has("ticket"),
+          },
+          {
+            label: "Airline SMS, email, or board photo",
+            done: types.has("notice") || types.has("board_photo"),
+          },
+          { label: "Meal, hotel, or cab receipts", done: types.has("receipt") },
+        ];
+        const el = $("rights-checklist");
+        if (!el) return;
+        el.innerHTML = items
+          .map(
+            (i) => `
+          <li class="flex items-center gap-2 ${i.done ? "text-[#047857]" : "text-[#475569]"}">
+            <span class="w-4 h-4 rounded-full flex items-center justify-center shrink-0 border ${
+              i.done ? "bg-[#ECFDF5] border-[#A7F3D0]" : "bg-white border-[#CBD5E1]"
+            }">
+              ${
+                i.done
+                  ? '<svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>'
+                  : ""
+              }
+            </span>
+            <span class="${i.done ? "line-through" : ""}">${C.esc(i.label)}</span>
+          </li>`
+          )
+          .join("");
+      }
+
+      function renderTimeline() {
+        const f = readForm();
+        const entries = currentEntries();
+        const meta = C.loadDocMeta(state.caseId);
+        const tl = [];
+
+        if (f.sched) {
+          const title = [f.airline, f.flightNum].filter(Boolean).join(" ") || "Scheduled departure";
+          const route = f.origin && f.dest ? ` (${f.origin} → ${f.dest})` : "";
+          tl.push({ title: `${title}${route}`, sub: C.formatIst(f.sched), dot: "bg-[#475569]" });
+        }
+        if (f.disruption === "delay" && f.revised) {
+          const mins = state.lastEval?.computed?.delay_minutes;
+          tl.push({
+            title: `Revised departure${mins != null ? ` · ${C.formatDuration(mins)}` : ""}`,
+            sub: `${C.formatIst(f.revised)}${REASON_LABELS[f.reason] ? ` · ${REASON_LABELS[f.reason]}` : ""}`,
+            dot: "bg-[#B45309]",
+          });
+        } else if (f.disruption === "cancellation" && f.notice) {
+          tl.push({
+            title: "Cancellation notice",
+            sub: `${C.formatIst(f.notice)}${REASON_LABELS[f.reason] ? ` · ${REASON_LABELS[f.reason]}` : ""}`,
+            dot: "bg-[#BE123C]",
+          });
+        }
+        entries.forEach((e) => {
+          const name = (meta[e.s3_key] || {}).name || C.filenameFromKey(e.s3_key);
+          tl.push({
+            title: `Proof #${e.seq}: ${name}`,
+            sub: C.formatIst(e.recorded_at),
+            dot: e.link_valid === false ? "bg-[#BE123C]" : "bg-[#047857]",
+          });
+        });
+
+        const rail = $("timeline-rail");
+        if (!rail) return;
+        if (tl.length === 0) {
+          rail.innerHTML =
+            '<p class="text-xs text-[#64748B]">Your scheduled departure, disruption notice, and saved proof documents will appear here.</p>';
+          return;
+        }
+        rail.innerHTML = tl
+          .map(
+            (t, idx) => `
+          <div class="relative flex items-start gap-3">
+            ${idx < tl.length - 1 ? '<div class="absolute left-[4px] top-4 bottom-[-14px] w-px bg-[#E2E8F0]"></div>' : ""}
+            <span class="w-2.5 h-2.5 rounded-full ${t.dot} mt-1.5 shrink-0 relative z-10"></span>
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-[#0F172A] truncate">${C.esc(t.title)}</div>
+              <div class="text-[11px] text-[#64748B] tabular-nums">${C.esc(t.sub)}</div>
+            </div>
+          </div>`
+          )
+          .join("");
+      }
+
+      function renderProofList() {
+        const entries = currentEntries();
+        const meta = C.loadDocMeta(state.caseId);
+        const countEl = $("proof-count");
+        if (countEl) countEl.textContent = `(${entries.length})`;
+        $("proof-export-actions")?.classList.toggle("hidden", entries.length === 0);
+
+        const list = $("proof-list");
+        if (!list) return;
+        if (entries.length === 0) {
+          list.innerHTML =
+            '<div class="p-4 rounded-xl bg-[#F7F9FC] border border-[#E2E8F0] text-sm text-[#64748B] text-center">No proof added yet. Upload your boarding pass or airline notice above.</div>';
+          return;
+        }
+
+        const chainBanner =
+          state.manifest && state.manifest.chain_valid === false
+            ? '<div class="p-3 rounded-xl bg-[#FFF1F2] border border-[#FECDD3] text-xs font-semibold text-[#BE123C]">Chain verification warning: one or more entries failed integrity validation.</div>'
+            : "";
+
+        list.innerHTML =
+          chainBanner +
+          entries
+            .map((p) => {
+              const info = meta[p.s3_key] || {};
+              const name = info.name || C.filenameFromKey(p.s3_key);
+              const docLabel = DOC_LABELS[info.type] || "Evidence document";
+              const ok = p.link_valid !== false;
+              const badgeCls = ok
+                ? "bg-[#ECFDF5] border-[#A7F3D0] text-[#047857]"
+                : "bg-[#FFF1F2] border-[#FECDD3] text-[#BE123C]";
+              const badgeText = ok ? `Verified · #${p.seq}` : `Check link · #${p.seq}`;
+              return `
           <div class="p-4 rounded-xl border border-[#E2E8F0] bg-white space-y-2">
             <div class="flex items-start justify-between gap-3">
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-2">
-                  <span class="text-sm font-semibold text-[#0F172A] truncate">${esc(p.name)}</span>
-                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857]">
-                    Verified
+                  <span class="text-sm font-semibold text-[#0F172A] truncate">${C.esc(name)}</span>
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${badgeCls}">
+                    ${C.esc(badgeText)}
                   </span>
                 </div>
                 <div class="text-xs text-[#64748B] mt-1 tabular-nums">
-                  ${esc(DOC_LABELS[p.type] || 'Document')} · ${esc(formatBytes(p.size))} · ${esc(p.timestamp)}
+                  ${C.esc(docLabel)} · ${C.esc(C.formatBytes(p.size_bytes))} · ${C.esc(C.formatIst(p.recorded_at))}
                 </div>
               </div>
-              <button type="button" data-delete-proof="${esc(p.id)}" class="text-xs font-medium text-[#64748B] hover:text-[#BE123C] transition-colors shrink-0">
-                Delete
-              </button>
+              <span class="text-[11px] font-medium text-[#64748B] shrink-0">Retained</span>
             </div>
             <details class="pt-1">
-              <summary class="text-[11px] font-medium text-[#0B63A5] hover:underline">Show technical fingerprint</summary>
+              <summary class="text-[11px] font-medium text-[#0B63A5] hover:underline cursor-pointer">Show technical fingerprint</summary>
               <div class="mt-2 p-2.5 rounded-lg bg-[#F7F9FC] border border-[#E2E8F0] font-mono text-[10px] text-[#475569] space-y-1 break-all">
-                <div><strong class="text-[#0F172A]">SHA-256:</strong> ${esc(p.fileHash)}</div>
-                <div><strong class="text-[#0F172A]">Previous link:</strong> ${esc(p.prevHash)}</div>
-                <div><strong class="text-[#0F172A]">Chain hash:</strong> ${esc(p.chainHash)}</div>
+                <div><strong class="text-[#0F172A]">SHA-256:</strong> ${C.esc(p.file_sha256)}</div>
+                <div><strong class="text-[#0F172A]">Previous link:</strong> ${C.esc(p.prev_hash)}</div>
+                <div><strong class="text-[#0F172A]">Entry hash:</strong> ${C.esc(p.entry_hash)}</div>
+                <div><strong class="text-[#0F172A]">Version ID:</strong> ${C.esc(p.version_id || "—")}</div>
               </div>
             </details>
-          </div>`).join('');
+          </div>`;
+            })
+            .join("");
       }
 
-      function renderLetter() {
+      function updateChips() {
         const f = readForm();
-        const ev = evaluate(f);
-        const airline = f.airline || '[Airline Name]';
-        const flightNum = f.flightNum || '[Flight Number]';
-        const origin = f.origin || '[Origin]';
-        const dest = f.dest || '[Destination]';
-        const pName = $('p-name').value.trim() || '[Your Full Name]';
-        const pPnr = $('p-pnr').value.trim().toUpperCase() || '[Your PNR / Booking Reference]';
-        const pContact = $('p-contact').value.trim() || '[Your Email or Phone]';
-
-        $('chip-sending-to').textContent = `Sending to: Nodal Officer · ${airline}`;
-        $('chip-proof-count').textContent = `Saved proof files: ${state.proofs.length} ${state.proofs.length === 1 ? 'file' : 'files'}`;
-        $('chip-ref').textContent = `Ref: ${state.ref}`;
-
-        const total = f.baseFare + f.fuel;
-        const detailsLine = f.disruption === 'delay'
-          ? `scheduled for ${f.sched ? formatIst(f.sched) : '[Scheduled Departure IST]'} and revised to ${f.revised ? formatIst(f.revised) : '[Revised Departure IST]'}${ev.delayLabel ? ` (${ev.delayLabel})` : ''}.`
-          : f.disruption === 'cancellation'
-          ? `scheduled for ${f.sched ? formatIst(f.sched) : '[Scheduled Departure IST]'}, which was cancelled${f.notice ? ` (notified at ${formatIst(f.notice)})` : ''}.`
-          : `scheduled for ${f.sched ? formatIst(f.sched) : '[Scheduled Departure IST]'}, where I was involuntarily denied boarding despite timely check-in.`;
-
-        const entList = ev.entitlements.length > 0
-          ? ev.entitlements.map((e) => `  - ${e}`).join('\n')
-          : '  - Applicable care facilities, refund/rebooking, or compensation under DGCA rules.';
-
-        const proofList = state.proofs.length > 0
-          ? state.proofs.map((p, i) => `  ${i + 1}. ${p.name} (${DOC_LABELS[p.type] || 'Document'}) — saved ${p.timestamp}\n     SHA-256: ${p.fileHash}`).join('\n')
-          : '  (Attach your boarding pass, airline delay/cancellation notice, and receipts.)';
-
-        $('letter-textarea').value = `Reference: ${state.ref}
-To: Nodal Officer — ${airline}
-Copy: Appellate Authority (${airline}) & AirSewa Portal (airsewa.gov.in)
-Subject: Passenger Rights Claim — ${airline} ${flightNum} (${origin} to ${dest})
-
-Dear Nodal Officer,
-
-I am writing regarding my confirmed booking on ${airline} flight ${flightNum} from ${origin} to ${dest}, ${detailsLine}
-
-Reason stated by the airline: ${f.wording || REASON_LABELS[f.reason] || 'Not stated'}.
-Fare paid: ${total > 0 ? `${formatINR(total)} (Base fare: ${formatINR(f.baseFare)}, Fuel surcharge: ${formatINR(f.fuel)})` : '[Ticket Fare Amount]'}.
-
-Under DGCA Civil Aviation Requirements, Section 3, Series M — Part IV (Rev. 4, 2023-01-25) and Part II (Rev. 3, 2026-03-26), I respectfully request:
-${entList}
-
-Timestamped supporting records (SHA-256 verified locally):
-${proofList}
-
-Please respond with a written update within 7 days. If this remains unresolved, I intend to escalate it through the Ministry of Civil Aviation's AirSewa portal (airsewa.gov.in) and the appropriate consumer grievance forum.
-
-Sincerely,
-${pName}
-PNR / Booking Reference: ${pPnr}
-Contact: ${pContact}`;
+        const count = currentEntries().length;
+        const sendChip = $("chip-sending-to");
+        const countChip = $("chip-proof-count");
+        const refChip = $("chip-ref");
+        if (sendChip) {
+          sendChip.textContent = `Sending to: Nodal Officer · ${f.airline || "Airline"}`;
+        }
+        if (countChip) {
+          countChip.textContent = `Saved proof files: ${count} ${count === 1 ? "file" : "files"}`;
+        }
+        if (refChip) {
+          refChip.textContent = state.caseId ? `Case: ${state.caseId}` : "Case: not created yet";
+        }
       }
 
-      // Wire Navigation
-      $('nav-brand-btn').addEventListener('click', (e) => { e.preventDefault(); showView('landing'); });
-      $('nav-overview-btn').addEventListener('click', (e) => { e.preventDefault(); showView('landing'); });
-      $('nav-check-btn').addEventListener('click', (e) => { e.preventDefault(); showView('workspace'); goToStep(1); });
-      $('footer-overview-btn').addEventListener('click', (e) => { e.preventDefault(); showView('landing'); });
-      $('footer-check-btn').addEventListener('click', (e) => { e.preventDefault(); showView('workspace'); goToStep(1); });
+      function applyPassengerFields(markdown) {
+        const pName = $("p-name")?.value.trim() || "";
+        const pPnr = $("p-pnr")?.value.trim().toUpperCase() || "";
+        const pContact = $("p-contact")?.value.trim() || "";
+        let out = String(markdown || "");
+        if (pName) out = out.replace("[your name]", pName);
+        if (pPnr) out = out.replace("[your booking reference]", pPnr);
+        if (pContact) out = out.replace("[your phone or email]", pContact);
+        return out;
+      }
+
+      async function fetchAndRenderPacket() {
+        updateChips();
+        const ta = $("letter-textarea");
+        if (!ta) return;
+        const mySeq = ++state.packetSeq;
+        ta.value = "Generating grievance packet from rules engine...";
+        try {
+          const payload = buildEnginePayload(readForm());
+          const data = await C.buildPacket(payload, {
+            caseId: state.caseId,
+            token: state.token,
+          });
+          if (mySeq !== state.packetSeq) return;
+          state.lastPacket = data;
+          ta.value = applyPassengerFields(data.packet_markdown);
+        } catch (err) {
+          if (mySeq !== state.packetSeq) return;
+          ta.value = `Could not generate packet: ${err.message}`;
+          showToast("Packet generation failed", "error");
+        }
+      }
+
+      function refreshLetterFromCachedPacket() {
+        if (state.lastPacket?.packet_markdown && $("letter-textarea")) {
+          $("letter-textarea").value = applyPassengerFields(state.lastPacket.packet_markdown);
+        }
+      }
+
+      async function ensureCaseCreated() {
+        if (state.caseId && state.token) return;
+        const flight = C.mapFormToFlight(readForm());
+        const created = await C.createCase(flight);
+        state.caseId = created.case_id;
+        state.token = created.token;
+        C.writeCaseToLocation(state.caseId, state.token);
+        state.manifest = {
+          case_id: state.caseId,
+          count: 0,
+          chain_valid: true,
+          head_hash: C.GENESIS_HASH,
+          entries: [],
+        };
+        updateChips();
+        $("copy-case-link-btn")?.classList.remove("hidden");
+      }
+
+      async function refreshManifest() {
+        if (!state.caseId || !state.token) return false;
+        try {
+          state.manifest = await C.getManifest(state.caseId, state.token);
+          renderUI();
+          scheduleEvaluate(50);
+          return true;
+        } catch (err) {
+          showToast(err.message || "Could not refresh proof record.", "error");
+          return false;
+        }
+      }
+
+      // Navigation & landing tabs
+      $("nav-brand-btn")?.addEventListener("click", (e) => {
+        e.preventDefault();
+        showView("landing");
+      });
+      $("nav-overview-btn")?.addEventListener("click", (e) => {
+        e.preventDefault();
+        showView("landing");
+      });
+      $("nav-check-btn")?.addEventListener("click", (e) => {
+        e.preventDefault();
+        showView("workspace");
+        goToStep(1);
+      });
+      $("footer-overview-btn")?.addEventListener("click", (e) => {
+        e.preventDefault();
+        showView("landing");
+      });
+      $("footer-check-btn")?.addEventListener("click", (e) => {
+        e.preventDefault();
+        showView("workspace");
+        goToStep(1);
+      });
 
       document.querySelectorAll('[data-action="open-workspace"]').forEach((btn) => {
-        btn.addEventListener('click', (e) => {
+        btn.addEventListener("click", (e) => {
           e.preventDefault();
-          showView('workspace');
+          showView("workspace");
           goToStep(1);
         });
       });
-
       document.querySelectorAll('[data-action="scroll-how"]').forEach((btn) => {
-        btn.addEventListener('click', (e) => {
+        btn.addEventListener("click", (e) => {
           e.preventDefault();
-          const el = $('how-it-works');
-          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          $("how-it-works")?.scrollIntoView({ behavior: "smooth", block: "start" });
         });
       });
 
-      // Interactive Boarding Pass Preview Tabs
-      document.querySelectorAll('.bp-tab').forEach((tab) => {
-        tab.addEventListener('click', () => {
+      document.querySelectorAll(".bp-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
           const target = tab.dataset.bpTab;
-          document.querySelectorAll('.bp-tab').forEach((t) => {
+          document.querySelectorAll(".bp-tab").forEach((t) => {
             const active = t.dataset.bpTab === target;
-            t.setAttribute('aria-selected', String(active));
+            t.setAttribute("aria-selected", String(active));
             t.className = active
-              ? 'bp-tab flex-1 py-2 px-2 rounded-t-lg text-xs font-semibold transition-colors bg-white text-[#0F172A]'
-              : 'bp-tab flex-1 py-2 px-2 rounded-t-lg text-xs font-medium transition-colors text-slate-300 hover:text-white';
+              ? "bp-tab flex-1 py-2 px-2 rounded-t-lg text-xs font-semibold transition-colors bg-white text-[#0F172A]"
+              : "bp-tab flex-1 py-2 px-2 rounded-t-lg text-xs font-medium transition-colors text-slate-300 hover:text-white";
           });
-          ['pass', 'rights', 'proof'].forEach((name) => {
-            $(`bp-panel-${name}`).classList.toggle('hidden', name !== target);
+          ["pass", "rights", "proof"].forEach((name) => {
+            $(`bp-panel-${name}`)?.classList.toggle("hidden", name !== target);
           });
         });
       });
 
-      // Stepper Tabs & Buttons
-      document.querySelectorAll('[data-go-step]').forEach((el) => {
-        el.addEventListener('click', (e) => {
+      document.querySelectorAll("[data-go-step]").forEach((el) => {
+        el.addEventListener("click", (e) => {
           e.preventDefault();
           goToStep(el.dataset.goStep);
         });
       });
 
-      // Example Flight Menu
-      $('example-menu-btn').addEventListener('click', (e) => {
-        e.stopPropagation();
-        $('example-menu').classList.toggle('hidden');
+      // Form events
+      $("flight-form")?.addEventListener("input", () => {
+        scheduleEvaluate();
       });
-      document.addEventListener('click', () => $('example-menu').classList.add('hidden'));
-
-      const SAMPLES = {
-        fog: {
-          airline: 'IndiGo', flightNum: '6E-2041', carrier: 'indian', origin: 'DEL', dest: 'BOM', duration: 135,
-          disruption: 'delay', sched: '2026-12-19T07:00', revised: '2026-12-19T14:15', reason: 'weather',
-          wording: 'Delayed due to dense fog and low visibility at Delhi IGI (CAT IIIB)', baseFare: 4200, fuel: 800, payment: 'credit_card',
-        },
-        cancel: {
-          airline: 'Air India', flightNum: 'AI-505', carrier: 'indian', origin: 'BLR', dest: 'DEL', duration: 165,
-          disruption: 'cancellation', sched: '2026-12-20T09:00', notice: '2026-12-19T19:00', reason: 'operational',
-          wording: 'Flight cancelled due to operational reasons and crew constraints', baseFare: 5600, fuel: 950, payment: 'credit_card',
-        },
-        vague: {
-          airline: 'SpiceJet', flightNum: 'SG-819', carrier: 'indian', origin: 'HYD', dest: 'CCU', duration: 130,
-          disruption: 'delay', sched: '2026-12-19T10:00', revised: '2026-12-19T17:00', reason: 'vague',
-          wording: 'Delayed due to unavoidable circumstances', baseFare: 3900, fuel: 700, payment: 'digital',
-        },
-        foreign: {
-          airline: 'Lufthansa', flightNum: 'LH-760', carrier: 'foreign', origin: 'FRA', dest: 'DEL', duration: 490,
-          disruption: 'delay', sched: '2026-12-19T13:30', revised: '2026-12-19T20:30', reason: 'operational',
-          wording: 'Aircraft rotation delay in Frankfurt', baseFare: 42000, fuel: 8000, payment: 'credit_card',
-        },
-      };
-
-      document.querySelectorAll('[data-sample]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          applyForm(SAMPLES[btn.dataset.sample]);
-          $('example-menu').classList.add('hidden');
-          renderAll();
-          showToast('Example flight loaded');
-        });
+      $("flight-form")?.addEventListener("change", () => {
+        scheduleEvaluate(40);
       });
+      ["p-name", "p-pnr", "p-contact"].forEach((id) =>
+        $(id)?.addEventListener("input", refreshLetterFromCachedPacket)
+      );
 
-      $('clear-form-btn').addEventListener('click', () => {
-        $('flight-form').reset();
-        $('draft-saved-note').classList.add('hidden');
-        try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
-        renderAll();
-        showToast('Form cleared');
-      });
-
-      // Live Evaluation on input/change
-      $('flight-form').addEventListener('input', renderAll);
-      $('flight-form').addEventListener('change', renderAll);
-      ['p-name', 'p-pnr', 'p-contact'].forEach((id) => $(id).addEventListener('input', renderLetter));
-
-      // Save Draft Locally
-      $('save-draft-btn').addEventListener('click', () => {
-        const ok = saveJson(DRAFT_KEY, readForm());
-        if (ok) {
-          $('draft-saved-note').classList.remove('hidden');
-          showToast('Saved on this device', 'success');
+      $("save-draft-btn")?.addEventListener("click", () => {
+        if (saveJson(FORM_KEY, readForm())) {
+          $("draft-saved-note")?.classList.remove("hidden");
+          showToast("Progress saved", "success");
         } else {
-          showToast('Could not save draft in this browser', 'error');
+          showToast("Could not save in this browser.", "error");
         }
       });
 
-      // Step 2: File Upload & Chained SHA-256 Hashing
-      const dz = $('proof-dropzone');
-      const fi = $('proof-file-input');
-      const addBtn = $('add-proof-btn');
+      $("copy-case-link-btn")?.addEventListener("click", () => {
+        const url = C.buildShareUrl(state.caseId, state.token);
+        if (url) copyText(url, "Private case link copied");
+      });
+
+      $("clear-form-btn")?.addEventListener("click", () => {
+        $("flight-form")?.reset();
+        $("draft-saved-note")?.classList.add("hidden");
+        try {
+          localStorage.removeItem(FORM_KEY);
+        } catch {
+          // ignore
+        }
+        state.lastEval = null;
+        state.lastPacket = null;
+        renderUI();
+        renderEvaluationCard(null, null);
+        showToast("Form cleared");
+      });
+
+      // Step 2: Upload -> S3 Object Lock -> DynamoDB hash chain
+      const dz = $("proof-dropzone");
+      const fi = $("proof-file-input");
+      const addBtn = $("add-proof-btn");
 
       function stageFile(file) {
         if (!file) return;
-        if (file.size === 0) { showToast('That file is empty.', 'error'); return; }
-        if (file.size > MAX_BYTES) { showToast('File must be 5 MB or smaller.', 'error'); return; }
+        if (file.size === 0) {
+          showToast("That file is empty.", "error");
+          return;
+        }
+        if (file.size > C.MAX_BYTES) {
+          showToast("File must be 5 MB or smaller.", "error");
+          return;
+        }
+        const mime = C.resolveMimeType(file);
+        if (!mime) {
+          showToast("Allowed types: JPEG, PNG, WebP, PDF, or TXT.", "error");
+          return;
+        }
         state.pendingFile = file;
-        $('selected-file-label').textContent = `Ready: ${file.name} (${formatBytes(file.size)})`;
-        addBtn.disabled = false;
+        const lbl = $("selected-file-label");
+        if (lbl) lbl.textContent = `Ready: ${file.name} (${C.formatBytes(file.size)})`;
+        if (addBtn) addBtn.disabled = false;
       }
 
-      dz.addEventListener('click', () => fi.click());
-      fi.addEventListener('change', () => stageFile(fi.files[0]));
-      ['dragenter', 'dragover'].forEach((evt) => {
-        dz.addEventListener(evt, (e) => { e.preventDefault(); dz.classList.add('border-[#0B63A5]', 'bg-[#EFF6FC]'); });
-      });
-      ['dragleave', 'drop'].forEach((evt) => {
-        dz.addEventListener(evt, (e) => { e.preventDefault(); dz.classList.remove('border-[#0B63A5]', 'bg-[#EFF6FC]'); });
-      });
-      dz.addEventListener('drop', (e) => {
-        if (e.dataTransfer && e.dataTransfer.files[0]) stageFile(e.dataTransfer.files[0]);
-      });
+      if (dz && fi) {
+        dz.addEventListener("click", () => fi.click());
+        fi.addEventListener("change", () => stageFile(fi.files[0]));
+        ["dragenter", "dragover"].forEach((evt) => {
+          dz.addEventListener(evt, (e) => {
+            e.preventDefault();
+            dz.classList.add("border-[#0B63A5]", "bg-[#EFF6FC]");
+          });
+        });
+        ["dragleave", "drop"].forEach((evt) => {
+          dz.addEventListener(evt, (e) => {
+            e.preventDefault();
+            dz.classList.remove("border-[#0B63A5]", "bg-[#EFF6FC]");
+          });
+        });
+        dz.addEventListener("drop", (e) => {
+          if (e.dataTransfer?.files?.[0]) stageFile(e.dataTransfer.files[0]);
+        });
+      }
 
-      addBtn.addEventListener('click', async () => {
+      addBtn?.addEventListener("click", async () => {
         const file = state.pendingFile;
         if (!file) return;
-        addBtn.disabled = true;
-        addBtn.textContent = 'Hashing...';
-        try {
-          const buf = await file.arrayBuffer();
-          const fileHash = await sha256Buffer(buf);
-          const prevHash = state.proofs.length ? state.proofs[state.proofs.length - 1].chainHash : ZERO_HASH;
-          const docType = $('proof-type').value;
-          const timestamp = new Date().toLocaleString('en-IN', {
-            day: 'numeric', month: 'short', year: 'numeric',
-            hour: '2-digit', minute: '2-digit', hour12: false,
-          }) + ' IST';
-          const chainHash = await computeChainHash(fileHash, prevHash, timestamp, file.name, docType);
+        const contentType = C.resolveMimeType(file);
+        if (!contentType) {
+          showToast("Unsupported file type.", "error");
+          return;
+        }
 
-          state.proofs.push({
-            id: `${Date.now()}-${Math.random().toString(16).slice(2, 6)}`,
+        const prevCount = currentEntries().length;
+        addBtn.disabled = true;
+        addBtn.textContent = "Uploading...";
+
+        try {
+          await ensureCaseCreated();
+          const localHash = await C.sha256File(file);
+          const presign = await C.presignUpload(state.caseId, state.token, {
+            filename: file.name,
+            content_type: contentType,
+          });
+          await C.uploadFileToS3(presign, file);
+
+          const docType = $("proof-type")?.value || "other";
+          C.saveDocMeta(state.caseId, presign.key, {
             name: file.name,
             type: docType,
-            size: file.size,
-            timestamp,
-            fileHash,
-            prevHash,
-            chainHash,
           });
-          saveJson(PROOFS_KEY, state.proofs);
+
+          addBtn.textContent = "Recording fingerprint...";
+          const { manifest, confirmed } = await C.waitForManifestEntry(
+            state.caseId,
+            state.token,
+            {
+              expectedKey: presign.key,
+              expectedSha256: localHash,
+              minCount: prevCount + 1,
+            }
+          );
+          state.manifest = manifest;
           state.pendingFile = null;
-          fi.value = '';
-          $('selected-file-label').textContent = 'No file selected yet.';
-          renderAll();
-          showToast('Document saved & verified locally', 'success');
+          if (fi) fi.value = "";
+          if ($("selected-file-label")) {
+            $("selected-file-label").textContent = "No file selected yet.";
+          }
+          renderUI();
+          scheduleEvaluate(50);
+
+          if (confirmed) {
+            showToast("Proof uploaded and recorded in chain", "success");
+          } else {
+            showToast("Uploaded. Click Refresh in a few seconds if the chain entry is still indexing.");
+          }
         } catch (err) {
-          showToast(err.message || 'Could not hash file in this browser.', 'error');
+          showToast(err.message || "Upload failed.", "error");
         } finally {
-          addBtn.textContent = 'Add Document';
+          addBtn.textContent = "Add Document";
           addBtn.disabled = !state.pendingFile;
         }
       });
 
-      $('proof-list').addEventListener('click', (e) => {
-        const delBtn = e.target.closest('[data-delete-proof]');
-        if (!delBtn) return;
-        state.proofs = state.proofs.filter((p) => p.id !== delBtn.dataset.deleteProof);
-        saveJson(PROOFS_KEY, state.proofs);
-        renderAll();
-        showToast('Document removed');
+      $("refresh-manifest-btn")?.addEventListener("click", refreshManifest);
+
+      $("copy-chain-btn")?.addEventListener("click", () => {
+        const head = state.manifest?.head_hash;
+        if (!head || head === C.GENESIS_HASH) return;
+        copyText(head, "Chain head hash copied");
       });
 
-      $('copy-chain-btn').addEventListener('click', () => {
-        if (!state.proofs.length) return;
-        const latest = state.proofs[state.proofs.length - 1].chainHash;
-        copyText(latest, 'Summary fingerprint copied');
-      });
-
-      $('download-record-btn').addEventListener('click', () => {
-        const payload = {
-          reference: state.ref,
-          exportedAt: new Date().toISOString(),
-          records: state.proofs,
-        };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      $("download-record-btn")?.addEventListener("click", () => {
+        if (!state.manifest) return;
+        const blob = new Blob([JSON.stringify(state.manifest, null, 2)], {
+          type: "application/json",
+        });
         const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
+        const a = document.createElement("a");
         a.href = url;
-        a.download = `FogRights-Proof-Record-${state.ref}.json`;
+        a.download = `FogRights-Proof-Record-${state.caseId || "case"}.json`;
         a.click();
         URL.revokeObjectURL(url);
-        showToast('Proof Record downloaded', 'success');
+        showToast("Proof Record downloaded", "success");
       });
 
-      // Step 3: Letter Actions
-      $('build-letter-btn').addEventListener('click', () => {
-        renderLetter();
-        showToast('Letter updated');
-      });
-      $('copy-letter-btn').addEventListener('click', () => copyText($('letter-textarea').value, 'Letter copied!'));
-      $('download-letter-btn').addEventListener('click', () => {
-        const blob = new Blob([$('letter-textarea').value], { type: 'text/plain;charset=utf-8' });
+      // Step 3: Server-generated packet
+      $("build-letter-btn")?.addEventListener("click", fetchAndRenderPacket);
+      $("copy-letter-btn")?.addEventListener("click", () =>
+        copyText($("letter-textarea")?.value || "", "Letter copied")
+      );
+      $("download-letter-btn")?.addEventListener("click", () => {
+        const blob = new Blob([$("letter-textarea")?.value || ""], {
+          type: "text/plain;charset=utf-8",
+        });
         const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
+        const a = document.createElement("a");
         a.href = url;
-        a.download = `FogRights-Letter-${state.ref}.txt`;
+        a.download = `FogRights-Packet-${state.caseId || "draft"}.md`;
         a.click();
         URL.revokeObjectURL(url);
-        showToast('Letter downloaded', 'success');
+        showToast("Packet downloaded", "success");
       });
 
-      // Verification Modal
-      const verifyModal = $('verify-modal');
+      // Verification modal (local SHA-256 + backend POST /verify + JSON chain verify)
+      const verifyModal = $("verify-modal");
       function showVerifyModal() {
-        verifyModal.classList.remove('hidden');
-        document.body.style.overflow = 'hidden';
-        $('verify-output').classList.add('hidden');
-        $('close-verify-btn').focus({ preventScroll: true });
+        verifyModal?.classList.remove("hidden");
+        document.body.style.overflow = "hidden";
+        $("verify-output")?.classList.add("hidden");
+        $("close-verify-btn")?.focus({ preventScroll: true });
       }
       function closeVerifyModal() {
-        verifyModal.classList.add('hidden');
-        document.body.style.overflow = '';
+        verifyModal?.classList.add("hidden");
+        document.body.style.overflow = "";
       }
 
-      $('footer-verify-btn').addEventListener('click', showVerifyModal);
-      $('close-verify-btn').addEventListener('click', closeVerifyModal);
-      verifyModal.addEventListener('click', (e) => {
+      $("footer-verify-btn")?.addEventListener("click", showVerifyModal);
+      $("close-verify-btn")?.addEventListener("click", closeVerifyModal);
+      verifyModal?.addEventListener("click", (e) => {
         if (e.target === verifyModal) closeVerifyModal();
       });
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !verifyModal.classList.contains('hidden')) closeVerifyModal();
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && verifyModal && !verifyModal.classList.contains("hidden")) {
+          closeVerifyModal();
+        }
       });
 
-      $('run-verify-btn').addEventListener('click', async () => {
-        const file = $('verify-file').files[0];
-        const expected = $('verify-hash').value.trim().toLowerCase();
-        const jsonFile = $('verify-json').files[0];
-        const out = $('verify-output');
-        out.classList.remove('hidden');
+      $("run-verify-btn")?.addEventListener("click", async () => {
+        const file = $("verify-file")?.files?.[0];
+        const pasted = ($("verify-hash")?.value || "").trim().toLowerCase();
+        const jsonFile = $("verify-json")?.files?.[0];
+        const out = $("verify-output");
+        if (!out) return;
+        out.classList.remove("hidden");
 
-        if (!file && !jsonFile) {
-          out.className = 'p-3.5 rounded-xl border text-sm bg-[#FFFBEB] border-[#FDE68A] text-[#B45309]';
-          out.textContent = 'Please select an original evidence file or an exported Proof Record (.json).';
+        if (!file && !pasted && !jsonFile) {
+          out.className =
+            "p-3.5 rounded-xl border text-sm bg-[#FFFBEB] border-[#FDE68A] text-[#B45309]";
+          out.textContent = "Select a file, paste a 64-character SHA-256 hash, or upload a Proof Record (.json).";
           return;
         }
 
@@ -2011,51 +1960,87 @@ Contact: ${pContact}`;
 
           if (jsonFile) {
             const parsed = JSON.parse(await jsonFile.text());
-            const recs = Array.isArray(parsed.records) ? parsed.records : [];
-            let prev = ZERO_HASH;
-            for (const r of recs) {
-              const recomputed = await computeChainHash(r.fileHash, prev, r.timestamp, r.name, r.type);
-              if (r.prevHash !== prev || r.chainHash !== recomputed) {
-                allOk = false;
-                break;
-              }
-              prev = r.chainHash;
-            }
-            messages.push(allOk
-              ? `Proof Record chain valid (${recs.length} linked ${recs.length === 1 ? 'record' : 'records'}).`
-              : 'Proof Record chain mismatch detected — a record appears altered.');
+            const chain = await C.verifyManifestChain(parsed);
+            if (!chain.valid) allOk = false;
+            messages.push(
+              chain.valid
+                ? `Proof Record chain valid (${chain.count} linked ${chain.count === 1 ? "entry" : "entries"}).`
+                : "Proof Record chain mismatch detected."
+            );
           }
 
+          let targetHash = pasted;
           if (file) {
-            const actual = await sha256Buffer(await file.arrayBuffer());
-            const matchInput = expected && actual.startsWith(expected);
-            const matchLocal = state.proofs.some((p) => p.fileHash === actual);
-            if (matchInput || (!expected && matchLocal)) {
-              messages.push(`Match confirmed for ${file.name} (${actual.slice(0, 14)}…).`);
+            const actual = await C.sha256File(file);
+            if (pasted && !actual.startsWith(pasted)) {
+              allOk = false;
+              messages.push(
+                `Local file ${file.name} does not match the pasted fingerprint (${actual.slice(0, 14)}…).`
+              );
+            } else if (pasted) {
+              messages.push(`Local file ${file.name} matches pasted fingerprint.`);
+            }
+            targetHash = actual;
+          }
+
+          if (targetHash && C.isValidSha256(targetHash)) {
+            const remote = await C.verifyHash(targetHash);
+            if (remote.matched) {
+              messages.push(
+                `Vault record found: entry #${remote.seq}, recorded ${C.formatIst(remote.recorded_at)}.`
+              );
             } else {
               allOk = false;
-              messages.push(`Mismatch detected for ${file.name}. Computed fingerprint: ${actual.slice(0, 14)}….`);
+              messages.push("No matching entry found in the evidence vault.");
             }
+          } else if (pasted && !file) {
+            allOk = false;
+            messages.push("Paste a full 64-character hex SHA-256 hash to check the vault.");
           }
 
           out.className = allOk
-            ? 'p-3.5 rounded-xl border text-sm bg-[#ECFDF5] border-[#A7F3D0] text-[#047857]'
-            : 'p-3.5 rounded-xl border text-sm bg-[#FFF1F2] border-[#FECDD3] text-[#BE123C]';
-          out.innerHTML = `<strong>${allOk ? 'Match confirmed' : 'Mismatch detected'}</strong><div class="text-xs mt-1 space-y-1">${messages.map((m) => `<div>${esc(m)}</div>`).join('')}</div>`;
+            ? "p-3.5 rounded-xl border text-sm bg-[#ECFDF5] border-[#A7F3D0] text-[#047857]"
+            : "p-3.5 rounded-xl border text-sm bg-[#FFF1F2] border-[#FECDD3] text-[#BE123C]";
+          out.innerHTML =
+            `<strong>${allOk ? "Verification passed" : "Check details below"}</strong>` +
+            `<div class="text-xs mt-1 space-y-1">${messages.map((m) => `<div>${C.esc(m)}</div>`).join("")}</div>`;
         } catch (err) {
-          out.className = 'p-3.5 rounded-xl border text-sm bg-[#FFF1F2] border-[#FECDD3] text-[#BE123C]';
-          out.textContent = err.message || 'Verification failed.';
+          out.className =
+            "p-3.5 rounded-xl border text-sm bg-[#FFF1F2] border-[#FECDD3] text-[#BE123C]";
+          out.textContent = err.message || "Verification failed.";
         }
       });
 
-      // Boot
-      document.addEventListener('DOMContentLoaded', () => {
-        const savedDraft = loadJson(DRAFT_KEY, null);
-        if (savedDraft) applyForm(savedDraft);
-        renderAll();
+      // Boot: hydrate saved form + restore #case=...&token=... link if present
+      document.addEventListener("DOMContentLoaded", async () => {
+        const saved = loadJson(FORM_KEY, null);
+        if (saved) applyForm(saved);
+
+        const link = C.parseCaseFromLocation();
+        if (link.caseId && link.token) {
+          state.caseId = link.caseId;
+          state.token = link.token;
+          showView("workspace");
+          try {
+            const [caseData, manifest] = await Promise.all([
+              C.getCase(state.caseId, state.token),
+              C.getManifest(state.caseId, state.token),
+            ]);
+            if (caseData?.flight && !saved) {
+              applyForm(caseData.flight);
+            }
+            state.manifest = manifest;
+          } catch (err) {
+            showToast(err.message || "Could not load case from link.", "error");
+          }
+        }
+
+        renderUI();
+        scheduleEvaluate(0);
         scrollPageToTop();
       });
-      window.addEventListener('hashchange', scrollPageToTop);
+
+      window.addEventListener("hashchange", scrollPageToTop);
     })();
   </script>
 </body>

@@ -2,6 +2,12 @@ AWSTemplateFormatVersion: "2010-09-09"
 Transform: AWS::Serverless-2016-10-31
 Description: FogRights - tamper-evident flight disruption evidence vault and DGCA rules engine
 
+Parameters:
+  AllowedOrigins:
+    Type: CommaDelimitedList
+    Default: "*"
+    Description: Comma-separated allowed CORS origins for S3 uploads and RouterFunctionUrl (set to your Amplify HTTPS domain in production)
+
 Globals:
   Function:
     Runtime: python3.14
@@ -17,6 +23,10 @@ Resources:
       BucketName: !Sub "fogrights-vault-${AWS::AccountId}-${AWS::Region}"
       VersioningConfiguration:
         Status: Enabled
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
       ObjectLockEnabled: true
       ObjectLockConfiguration:
         ObjectLockEnabled: Enabled
@@ -31,14 +41,15 @@ Resources:
         RestrictPublicBuckets: true
       CorsConfiguration:
         CorsRules:
-          - AllowedOrigins:
-              - "*"
+          - AllowedOrigins: !Ref AllowedOrigins
             AllowedMethods:
               - GET
               - POST
               - HEAD
             AllowedHeaders:
               - "*"
+            ExposedHeaders:
+              - ETag
             MaxAge: 3600
 
   EvidenceChainTable:
@@ -79,8 +90,7 @@ Resources:
       FunctionUrlConfig:
         AuthType: NONE
         Cors:
-          AllowOrigins:
-            - "*"
+          AllowOrigins: !Ref AllowedOrigins
           AllowMethods:
             - GET
             - POST
@@ -132,3 +142,6 @@ Outputs:
   TableName:
     Description: DynamoDB table for case metadata and evidence hash chain
     Value: !Ref EvidenceChainTable
+  AwsRegion:
+    Description: Deployed AWS region
+    Value: !Ref AWS::Region

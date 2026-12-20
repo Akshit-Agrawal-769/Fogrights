@@ -1,64 +1,317 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FogRights — Public Evidence Hash Verify</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FogRights — Verify Evidence</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <div class="brand">
+      <a href="index.html" class="brand" style="text-decoration:none;color:inherit;">
         <div class="brand-mark" aria-hidden="true">FR</div>
-        <div class="brand-text">
-          <h1>FogRights Public Verify</h1>
-          <p class="brand-sub">SHA-256 Chain Lookup</p>
+        <div>
+          <h1>FogRights</h1>
+          <p>Evidence Verification</p>
         </div>
-      </div>
+      </a>
       <div class="header-right">
-        <a class="btn" href="index.html">← Back to Case Vault</a>
+        <span class="status-pill"><span class="dot-live" aria-hidden="true"></span>Client-side SHA-256</span>
+        <a href="index.html" class="btn">Back to Workspace</a>
       </div>
     </div>
   </header>
 
   <main class="container page-top">
-    <section class="card card-narrow">
-      <h2>Verify Evidence Integrity</h2>
+    <section class="card">
+      <h2>Verify a file or fingerprint</h2>
       <p class="muted-copy mt-1">
-        Files are hashed locally in your browser using Web Crypto SHA-256 and never leave your device. Only the 64-character digest is checked against the AWS DynamoDB vault chain.
+        Files are hashed directly in your browser using Web Crypto SHA-256 and are never uploaded.
+        Only the 64-character hex fingerprint is checked against the evidence vault.
       </p>
 
-      <div class="dropzone mt-3" id="verifyDropzone">
-        <div class="field">
-          <label for="verifyFile">Select or Drop File to Hash Locally</label>
-          <input id="verifyFile" type="file" />
-        </div>
-        <div class="dropzone-hint">Edit even 1 byte in a copy of an uploaded notice to verify that its digest no longer matches.</div>
+      <div id="verifyDropzone" class="dropzone mt-3" role="button" tabindex="0" aria-label="Select a file to hash">
+        <strong>Drop a file here or click to choose</strong>
+        <p id="selectedVerifyFile" class="muted-copy mt-1">No file selected yet.</p>
+        <input id="verifyFileInput" type="file" class="hidden" />
       </div>
 
       <div class="field mt-3">
-        <label for="hashInput">Or Paste 64-char SHA-256 Hex</label>
-        <div class="flex-row-gap">
-          <input id="hashInput" class="mono" placeholder="e.g. 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08" spellcheck="false" />
-          <button id="copyHashBtn" type="button" class="btn nowrap">Copy</button>
-          <button id="verifyBtn" type="button" class="btn btn-primary nowrap">Verify Hash</button>
-        </div>
+        <label for="hashInput" class="label-block">SHA-256 fingerprint (64 hex characters)</label>
+        <input
+          id="hashInput"
+          type="text"
+          class="mono"
+          placeholder="Paste 64-character SHA-256 hash or select a file above"
+          autocomplete="off"
+          spellcheck="false"
+        />
       </div>
 
-      <div id="verifyResult" class="notice-box hidden mt-4" role="status" aria-live="polite"></div>
+      <div class="actions-row mt-3">
+        <button id="verifyBtn" type="button" class="btn btn-primary">Check Vault</button>
+        <button id="copyHashBtn" type="button" class="btn" disabled>Copy Hash</button>
+      </div>
+
+      <p id="verifyStatus" class="status-line mt-2"></p>
+      <div id="verifyResult" class="notice-box hidden mt-3" role="status" aria-live="polite"></div>
     </section>
 
-    <footer class="footer-bar card-narrow">
-      <div>Proves whether the exact byte sequence was anchored in FogRights S3 Object Lock.</div>
-      <details class="endpoint-config">
-        <summary>AWS Endpoint Config</summary>
-        <div class="field mt-2 endpoint-field">
-          <label for="verifyApiBase">Router Function URL</label>
-          <input id="verifyApiBase" class="mono" type="url" value="https://m2nqyvkx4kir2eiqrvkqrwtnki0nnhub.lambda-url.ap-southeast-2.on.aws" spellcheck="false" />
+    <section class="card mt-4">
+      <h2>Verify an exported Proof Record (.json)</h2>
+      <p class="muted-copy mt-1">
+        Independently recomputes every link in an exported manifest from the genesis hash
+        (<span class="mono">0</span> × 64) completely offline in your browser.
+      </p>
+
+      <div class="field mt-3">
+        <label for="manifestInput" class="label-block">Proof Record JSON file</label>
+        <input id="manifestInput" type="file" accept=".json,application/json" />
+      </div>
+
+      <div class="actions-row mt-3">
+        <button id="verifyJsonBtn" type="button" class="btn btn-sky">Verify Chain</button>
+      </div>
+
+      <div id="jsonResult" class="notice-box hidden mt-3" role="status" aria-live="polite"></div>
+    </section>
+
+    <footer class="footer-bar mt-4">
+      <p class="muted-copy">
+        Decision support only, not legal advice. Verification confirms recorded digest equality, not statutory finality.
+      </p>
+      <details class="endpoint-config mt-2">
+        <summary>Service endpoint settings</summary>
+        <div class="endpoint-field mt-2">
+          <label for="apiBaseInput" class="label-block">API Base URL</label>
+          <input id="apiBaseInput" type="url" class="mono" />
+          <div class="actions-row mt-2">
+            <button id="saveApiBtn" type="button" class="btn">Save</button>
+            <button id="resetApiBtn" type="button" class="btn">Reset Default</button>
+          </div>
+          <p id="apiStatus" class="status-line mt-1"></p>
         </div>
       </details>
     </footer>
+  </main>
+
+  <script src="fogrights-core.js"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const C = window.FogRightsCore;
+      const $ = (id) => document.getElementById(id);
+
+      const hashInput = $("hashInput");
+      const fileInput = $("verifyFileInput");
+      const dropzone = $("verifyDropzone");
+      const fileLabel = $("selectedVerifyFile");
+      const copyBtn = $("copyHashBtn");
+      const verifyBtn = $("verifyBtn");
+      const statusEl = $("verifyStatus");
+      const resultEl = $("verifyResult");
+      const jsonInput = $("manifestInput");
+      const jsonBtn = $("verifyJsonBtn");
+      const jsonResult = $("jsonResult");
+      const apiInput = $("apiBaseInput");
+      const apiStatus = $("apiStatus");
+
+      function setStatus(msg, isError = false) {
+        statusEl.textContent = msg;
+        statusEl.className = isError ? "status-line status-error mt-2" : "status-line mt-2";
+      }
+
+      function showResult(el, kind, html) {
+        el.classList.remove("hidden", "notice-error", "notice-warn");
+        if (kind === "error") el.classList.add("notice-error");
+        if (kind === "warn") el.classList.add("notice-warn");
+        el.innerHTML = html;
+      }
+
+      function syncCopyBtn() {
+        copyBtn.disabled = !C.isValidSha256(hashInput.value);
+      }
+
+      async function handleFile(file) {
+        if (!file) return;
+        fileLabel.textContent = `${file.name} (${C.formatBytes(file.size)})`;
+        setStatus("Computing SHA-256 locally…");
+        resultEl.classList.add("hidden");
+        try {
+          const digest = await C.sha256File(file);
+          hashInput.value = digest;
+          syncCopyBtn();
+          setStatus("SHA-256 computed locally. Checking vault…");
+          await checkVault(digest);
+        } catch (err) {
+          setStatus(err.message || "Could not hash file.", true);
+        }
+      }
+
+      async function checkVault(rawHash) {
+        const cleaned = String(rawHash || "").trim().toLowerCase();
+        if (!C.isValidSha256(cleaned)) {
+          setStatus("Enter a valid 64-character hex SHA-256 fingerprint.", true);
+          resultEl.classList.add("hidden");
+          return;
+        }
+
+        verifyBtn.disabled = true;
+        try {
+          const data = await C.verifyHash(cleaned);
+          if (data.valid_format === false) {
+            showResult(
+              resultEl,
+              "error",
+              `<span class="pill pill-broken">Invalid format</span>` +
+              `<p class="mt-2">${C.esc(data.error || "Expected a 64-char hex SHA-256 hash.")}</p>`
+            );
+            setStatus("");
+            return;
+          }
+
+          if (data.matched) {
+            // Only render fields returned by src/router/manifest.py (never "undefined").
+            const extras = [];
+            if (data.seq !== undefined) {
+              extras.push(`<li><strong>Chain sequence:</strong> #${C.esc(data.seq)}</li>`);
+            }
+            if (data.recorded_at) {
+              extras.push(`<li><strong>Recorded:</strong> ${C.esc(C.formatIst(data.recorded_at))} (${C.esc(data.recorded_at)})</li>`);
+            }
+            if (data.entry_hash) {
+              extras.push(`<li><strong>Entry hash:</strong> <span class="mono">${C.esc(data.entry_hash)}</span></li>`);
+            }
+            if (data.case_id) {
+              extras.push(`<li><strong>Case ID:</strong> <span class="mono">${C.esc(data.case_id)}</span></li>`);
+            }
+            if (data.s3_key) {
+              extras.push(`<li><strong>Object key:</strong> <span class="mono">${C.esc(data.s3_key)}</span></li>`);
+            }
+            if (data.version_id) {
+              extras.push(`<li><strong>Version ID:</strong> <span class="mono">${C.esc(data.version_id)}</span></li>`);
+            }
+            showResult(
+              resultEl,
+              "ok",
+              `<span class="pill pill-verified">Match confirmed</span>` +
+              `<p class="mt-2">A recorded entry matching this SHA-256 fingerprint exists in the vault.</p>` +
+              `<ul class="list-clean mt-2">${extras.join("")}</ul>`
+            );
+            setStatus("Lookup complete.");
+          } else {
+            showResult(
+              resultEl,
+              "warn",
+              `<span class="pill pill-unverified">No match found</span>` +
+              `<p class="mt-2">No recorded entry in the vault matches <span class="mono">${C.esc(cleaned)}</span>.</p>`
+            );
+            setStatus("Lookup complete.");
+          }
+        } catch (err) {
+          showResult(
+            resultEl,
+            "error",
+            `<span class="pill pill-broken">Check failed</span>` +
+            `<p class="mt-2">${C.esc(err.message || "Could not reach the verification service.")}</p>`
+          );
+          setStatus("Could not reach the service.", true);
+        } finally {
+          verifyBtn.disabled = false;
+        }
+      }
+
+      dropzone.addEventListener("click", () => fileInput.click());
+      dropzone.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          fileInput.click();
+        }
+      });
+      fileInput.addEventListener("change", () => handleFile(fileInput.files[0]));
+      ["dragenter", "dragover"].forEach((evt) => {
+        dropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dropzone.classList.add("dragover");
+        });
+      });
+      ["dragleave", "drop"].forEach((evt) => {
+        dropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dropzone.classList.remove("dragover");
+        });
+      });
+      dropzone.addEventListener("drop", (e) => {
+        if (e.dataTransfer?.files?.[0]) handleFile(e.dataTransfer.files[0]);
+      });
+
+      hashInput.addEventListener("input", syncCopyBtn);
+      verifyBtn.addEventListener("click", () => checkVault(hashInput.value));
+
+      copyBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(hashInput.value.trim());
+          setStatus("Fingerprint copied.");
+        } catch {
+          setStatus("Please select and copy the hash manually.", true);
+        }
+      });
+
+      jsonBtn.addEventListener("click", async () => {
+        const f = jsonInput.files?.[0];
+        if (!f) {
+          showResult(jsonResult, "warn", "Select an exported Proof Record (.json) first.");
+          return;
+        }
+        try {
+          const parsed = JSON.parse(await f.text());
+          const res = await C.verifyManifestChain(parsed);
+          const rows = res.entries
+            .map(
+              (r) =>
+                `<li>#${C.esc(r.seq)} — ${r.ok ? "OK" : "MISMATCH"}` +
+                `${!r.prev_ok ? " (previous link mismatch)" : ""}` +
+                `${!r.hash_ok ? " (entry hash mismatch)" : ""}</li>`
+            )
+            .join("");
+          showResult(
+            jsonResult,
+            res.valid ? "ok" : "error",
+            `<span class="pill ${res.valid ? "pill-verified" : "pill-broken"}">${
+              res.valid ? "Chain intact" : "Chain mismatch"
+            }</span>` +
+            `<p class="mt-2">Checked ${res.count} ${res.count === 1 ? "entry" : "entries"}. ` +
+            `Head hash: <span class="mono">${C.esc(res.head_hash)}</span></p>` +
+            (rows ? `<ul class="list-clean mt-2">${rows}</ul>` : "")
+          );
+        } catch (err) {
+          showResult(jsonResult, "error", C.esc(err.message || "Invalid JSON manifest."));
+        }
+      });
+
+      // Endpoint settings
+      apiInput.value = C.getApiBase();
+      $("saveApiBtn").addEventListener("click", () => {
+        const saved = C.setApiBase(apiInput.value);
+        apiInput.value = saved;
+        apiStatus.textContent = "Endpoint updated.";
+      });
+      $("resetApiBtn").addEventListener("click", () => {
+        apiInput.value = C.setApiBase("");
+        apiStatus.textContent = "Reset to default endpoint.";
+      });
+
+      // Prefill from #hash=<64hex> fragment if provided
+      const hashParams = new URLSearchParams((window.location.hash || "").replace(/^#/, ""));
+      const prefill = hashParams.get("hash") || "";
+      if (C.isValidSha256(prefill)) {
+        hashInput.value = prefill.toLowerCase();
+        syncCopyBtn();
+        checkVault(prefill);
+      }
+    })();
+  </script>
+</body>
+</html>
