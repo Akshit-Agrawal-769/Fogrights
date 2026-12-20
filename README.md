@@ -10,7 +10,7 @@ A tamper-evident evidence vault for disrupted flights, paired with a determinist
 - **Verify page:** https://fogrights191226.amplify.app/verify.html
 - **API (Lambda Function URL):** https://m2nqyvkx4kir2eiqrvkqrwtnki0nnhub.lambda-url.ap-southeast-2.on.aws
 - **Code:** https://github.com/Akshit-Agrawal-769/Fogrights
-- **Video Demo** https://www.youtube.com/watch?v=jiQQezvhRcQ
+- **Video Demo** https://www.youtube.com/watch?v=Knh_Oz6cGlY
  
 ## What it does
  
